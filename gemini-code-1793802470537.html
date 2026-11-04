@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Manutenção - IFMS Coxim</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: #f1f5f9; color: #334155; padding-bottom: 40px; }
+    header { background-color: #065f46; color: white; padding: 12px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .header-content { max-width: 800px; margin: 0 auto; display: flex; justify-content: space-between; items-center; }
+    .logo-box { background: white; color: #065f46; font-weight: bold; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 10px; }
+    .nav-tabs { background: white; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-around; max-width: 800px; margin: 0 auto; }
+    .tab-btn { background: none; border: none; padding: 12px 16px; font-size: 14px; font-weight: 600; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; }
+    .tab-btn.active { color: #059669; border-bottom-color: #059669; }
+    main { max-width: 800px; margin: 16px auto; padding: 0 12px; }
+    .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .badge { padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block; }
+    .badge-Pendente { background: #fef3c7; color: #92400e; }
+    .badge-Andamento { background: #dbeafe; color: #1e40af; }
+    .badge-Concluido { background: #d1fae5; color: #065f46; }
+    .badge-Impedido { background: #fee2e2; color: #991b1b; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: bold; color: #475569; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #f8fafc; }
+    .btn { background: #059669; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; width: 100%; }
+    .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; }
+    .btn-blue { background: #2563eb; }
+    .btn-amber { background: #d97706; }
+    .btn-red { background: #dc2626; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+    .stat-card { background: white; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 800; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; font-weight: bold; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-content">
+      <div style="display:flex; align-items:center;">
+        <div class="logo-box">IF</div>
+        <div>
+          <h1 style="font-size:16px;">IFMS Campus Coxim</h1>
+          <p style="font-size:11px; opacity:0.8;">Manutenção & Ordens de Serviço</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-tabs">
+    <button onclick="switchTab('demandas')" id="tab-demandas" class="tab-btn active">Demandas</button>
+    <button onclick="switchTab('nova')" id="tab-nova" class="tab-btn">Nova O.S.</button>
+    <button onclick="switchTab('relatorio')" id="tab-relatorio" class="tab-btn">Relatório</button>
+  </div>
+
+  <main>
+    <!-- LISTA DE DEMANDAS -->
+    <section id="sec-demandas">
+      <div id="listaDemandas"></div>
+    </section>
+
+    <!-- NOVA OS -->
+    <section id="sec-nova" class="hidden">
+      <div class="card">
+        <h2 style="font-size:16px; margin-bottom:12px; color:#065f46;">Abrir Nova Ordem de Serviço</h2>
+        <form onsubmit="salvarNovaOS(event)">
+          <div class="form-group">
+            <label>Bloco *</label>
+            <select id="osBloco" required>
+              <option value="Bloco A">Bloco A</option>
+              <option value="Bloco B">Bloco B</option>
+              <option value="Bloco C">Bloco C</option>
+              <option value="Administrativo">Administrativo</option>
+              <option value="Quadra">Quadra Esportiva</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sala / Local *</label>
+            <input type="text" id="osSala" required placeholder="Ex: Sala 04, Banheiro">
+          </div>
+          <div class="form-group">
+            <label>Tipo de Serviço *</label>
+            <select id="osCategoria" required>
+              <option value="Elétrico">Elétrico</option>
+              <option value="Hidráulico">Hidráulico</option>
+              <option value="Pintura">Pintura</option>
+              <option value="Limpeza">Limpeza</option>
+              <option value="Manutenção Geral">Manutenção Geral</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Solicitante (Seu Nome) *</label>
+            <input type="text" id="osSolicitante" required placeholder="Ex: Prof. Carlos">
+          </div>
+          <div class="form-group">
+            <label>Resumo do Problema *</label>
+            <textarea id="osResumo" required rows="3" placeholder="Descreva brevemente o problema..."></textarea>
+          </div>
+          <button type="submit" class="btn">Enviar Ordem de Serviço</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- RELATÓRIO -->
+    <section id="sec-relatorio" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-card"><div style="font-size:11px; color:#64748b;">Total</div><div id="statTotal" class="stat-val">0</div></div>
+        <div class="stat-card"><div style="font-size:11px; color:#059669;">Concluídas</div><div id="statConcluidas" class="stat-val">0</div></div>
+      </div>
+      <div class="card">
+        <button onclick="window.print()" class="btn btn-sm btn-blue" style="margin-bottom:12px;">Imprimir / Salvar PDF</button>
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Local</th><th>Serviço</th><th>Status</th></tr>
+          </thead>
+          <tbody id="tabelaRelatorio"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let demandas = JSON.parse(localStorage.getItem('ifms_demandas_v2')) || [
+      { id: 1, bloco: 'Bloco A', sala: 'Lab 03', categoria: 'Elétrico', solicitante: 'Prof. Ricardo', resumo: 'Tomadas sem energia.', status: 'Pendente', data: new Date().toLocaleDateString('pt-BR') },
+      { id: 2, bloco: 'Bloco B', sala: 'Banheiro', categoria: 'Hidráulico', solicitante: 'Coord. Ana', resumo: 'Torneira a pingar.', status: 'Concluído', data: new Date().toLocaleDateString('pt-BR') }
+    ];
+
+    window.onload = function() { salvarEAtualizar(); };
+
+    function salvarEAtualizar() {
+      localStorage.setItem('ifms_demandas_v2', JSON.stringify(demandas));
+      renderDemandas();
+      renderRelatorio();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('sec-demandas').classList.add('hidden');
+      document.getElementById('sec-nova').classList.add('hidden');
+      document.getElementById('sec-relatorio').classList.add('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+      document.getElementById('sec-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab).classList.add('active');
+    }
+
+    function renderDemandas() {
+      const container = document.getElementById('listaDemandas');
+      container.innerHTML = '';
+      if(demandas.length === 0) { container.innerHTML = '<p style="text-align:center; padding:20px; color:#94a3b8;">Nenhuma ordem aberta.</p>'; return; }
+
+      demandas.forEach(d => {
+        let badgeClass = 'badge-' + (d.status === 'Em Andamento' ? 'Andamento' : d.status === 'Impedido/Pausado' ? 'Impedido' : d.status === 'Concluído' ? 'Concluido' : 'Pendente');
+        const card = document.createElement('div');
