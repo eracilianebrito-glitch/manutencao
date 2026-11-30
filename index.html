@@ -31,13 +31,11 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { background-color: var(--bg-page); color: var(--text-main); padding-bottom: 50px; }
 
-    /* Header */
     header { background: linear-gradient(135deg, var(--primary) 0%, #047857 100%); color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
     .header-content { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
     .logo-box { background: white; color: var(--primary); font-weight: 800; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
     .env-badge { background: #fbbf24; color: #78350f; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-left: 6px; text-transform: uppercase; }
 
-    /* Navigation */
     .nav-tabs { background: white; border-bottom: 1px solid var(--border); display: flex; max-width: 960px; margin: 0 auto; box-shadow: 0 1px 2px rgba(0,0,0,0.03); overflow-x: auto; }
     .tab-btn { flex: 1; background: none; border: none; padding: 14px 10px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; }
     .tab-btn:hover { background: #f8fafc; color: var(--primary); }
@@ -45,12 +43,10 @@
 
     main { max-width: 960px; margin: 18px auto; padding: 0 14px; }
 
-    /* Cards & Layout */
     .card { background: white; border-radius: 12px; padding: 18px; margin-bottom: 14px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap; gap: 8px; }
     .card-title { font-size: 16px; font-weight: 700; color: var(--primary); }
 
-    /* Badges & Status */
     .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; display: inline-block; }
     .badge-Pendente { background: #fef3c7; color: #92400e; }
     .badge-Andamento { background: #dbeafe; color: #1e40af; }
@@ -61,14 +57,12 @@
     .urgencia-urgente { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; }
     .urgencia-normal { background: #f1f5f9; color: #475569; padding: 2px 7px; border-radius: 6px; font-size: 10px; }
 
-    /* Forms */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .form-group { margin-bottom: 12px; }
     label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px; }
     input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #f8fafc; transition: border-color 0.2s; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-light); background: white; }
 
-    /* Buttons */
     .btn { background: var(--primary-light); color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: opacity 0.2s; }
     .btn:hover { opacity: 0.92; }
     .btn-block { width: 100%; }
@@ -79,40 +73,33 @@
     .btn-outline { background: white; color: var(--primary); border: 1px solid var(--primary-light); }
     .btn-logout { background: rgba(255,255,255,0.18); color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; margin-left: 8px; }
 
-    /* KPIs */
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
     .stat-card { background: white; padding: 14px; border-radius: 10px; border: 1px solid var(--border); text-align: center; }
     .stat-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
     .stat-val { font-size: 24px; font-weight: 800; color: var(--primary); }
 
-    /* Tables */
     .table-responsive { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { background: #f8fafc; font-weight: 700; color: #475569; font-size: 11px; text-transform: uppercase; }
     tr:hover td { background: #f8fafc; }
 
-    /* Sub-tabs & Charts */
     .sub-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .sub-tab-btn { flex: 1; min-width: 120px; padding: 9px 12px; border: 1px solid #cbd5e1; background: white; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--text-muted); cursor: pointer; text-align: center; }
     .sub-tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
     .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
     .chart-box { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
 
-    /* Helpers */
     .hidden { display: none !important; }
     .img-preview { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 8px; border: 1px solid #cbd5e1; object-fit: cover; }
     .tech-box { background: var(--primary-bg); padding: 12px; border-radius: 8px; border: 1px solid #a7f3d0; margin-top: 10px; }
 
-    /* Modals */
     .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.65); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; backdrop-filter: blur(2px); }
     .modal-card { background: white; border-radius: 14px; padding: 22px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); }
 
-    /* Login */
     .login-container { max-width: 380px; margin: 60px auto 0 auto; text-align: center; padding: 0 16px; }
     .pin-input { font-size: 26px; text-align: center; letter-spacing: 14px; font-weight: 800; padding: 12px; margin-bottom: 14px; }
 
-    /* Material Row in Modal */
     .mat-row { background: white; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
     .mat-row-top { display: flex; gap: 6px; margin-bottom: 6px; }
     .mat-row-bottom { display: flex; gap: 6px; align-items: center; }
@@ -348,7 +335,7 @@
         <div id="rel-visao-os" class="hidden">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">Resumo Geral das Ordens de Serviço</h3>
+              <h3 class="card-title">Relatório Executivo de Ordens de Serviço</h3>
               <button onclick="window.print()" class="btn btn-sm btn-blue no-print">🖨️ Imprimir / PDF</button>
             </div>
             <div class="table-responsive">
@@ -358,7 +345,7 @@
                     <th>Data</th>
                     <th>Local</th>
                     <th>Categoria</th>
-                    <th>Urgência</th>
+                    <th>Problema & Serviço Executado (Especificado)</th>
                     <th>Situação</th>
                   </tr>
                 </thead>
@@ -397,13 +384,62 @@
     <!-- MODAL: CONCLUSÃO DO OFICIAL DE MANUTENÇÃO -->
     <div id="modalTecnico" class="modal-overlay hidden">
       <div class="modal-card">
-        <h3 style="color:var(--primary); margin-bottom:12px; font-size:16px;">🛠️ Concluir Ordem de Serviço</h3>
+        <h3 style="color:var(--primary); margin-bottom:12px; font-size:16px;">🛠️ Especificar Serviço Executado</h3>
         <form onsubmit="salvarRespostaTecnico(event)">
           <input type="hidden" id="modalKey">
           
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Ação Realizada *</label>
+              <select id="modalAcao" required>
+                <option value="Substituição / Troca">🔄 Substituição / Troca</option>
+                <option value="Reparo / Conserto">🔧 Reparo / Conserto</option>
+                <option value="Instalação">➕ Instalação</option>
+                <option value="Vedação / Impermeabilização">🛡️ Vedação / Impermeabilização</option>
+                <option value="Limpeza / Manutenção Preventiva">🧹 Limpeza / Manutenção Preventiva</option>
+                <option value="Ajuste / Regulagem">⚙️ Ajuste / Regulagem</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Especificação do Serviço *</label>
+              <select id="modalServicoPadrao" onchange="toggleServicoOutro(this)" required>
+                <option value="">Selecione o que foi feito...</option>
+                <optgroup label="Elétrica">
+                  <option value="Troca de lâmpada / luminária">Troca de lâmpada / luminária</option>
+                  <option value="Substituição de tomada / interruptor">Substituição de tomada / interruptor</option>
+                  <option value="Reparo em fiação / disjuntor / quadro">Reparo em fiação / disjuntor / quadro</option>
+                </optgroup>
+                <optgroup label="Hidráulica">
+                  <option value="Substituição / reparo de torneira ou registro">Substituição / reparo de torneira ou registro</option>
+                  <option value="Reparo de vazamento em tubulação / sifão">Reparo de vazamento em tubulação / sifão</option>
+                  <option value="Manutenção em vaso sanitário / descarga">Manutenção em vaso sanitário / descarga</option>
+                </optgroup>
+                <optgroup label="Ferragens & Esquadrias">
+                  <option value="Troca / reparo de fechadura ou maçaneta">Troca / reparo de fechadura ou maçaneta</option>
+                  <option value="Ajuste / fixação de porta, janela ou mola">Ajuste / fixação de porta, janela ou mola</option>
+                </optgroup>
+                <optgroup label="Civil & Vedação">
+                  <option value="Vedação de calha, telhado ou esquadria">Vedação de calha, telhado ou esquadria</option>
+                  <option value="Reparo em alvenaria, piso ou pintura">Reparo em alvenaria, piso ou pintura</option>
+                </optgroup>
+                <optgroup label="Climatização & Geral">
+                  <option value="Limpeza / manutenção de ar-condicionado">Limpeza / manutenção de ar-condicionado</option>
+                  <option value="Fixação de mobiliário / suporte / quadro">Fixação de mobiliário / suporte / quadro</option>
+                </optgroup>
+                <option value="__OUTRO_SERVICO__">✏️ Outro serviço (especificar)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="boxServicoOutro" class="form-group hidden">
+            <label>Descreva o Serviço Executado *</label>
+            <input type="text" id="modalServicoOutroTxt" placeholder="Ex: Desobstrução de calha pluvial">
+          </div>
+
           <div class="form-group">
-            <label>Parecer / Serviço Realizado *</label>
-            <textarea id="modalObs" required rows="3" placeholder="Ex: Vedação da calha com PU e troca da tomada."></textarea>
+            <label>Observações Complementares (Opcional)</label>
+            <textarea id="modalObs" rows="2" placeholder="Detalhes adicionais se necessário (ex: circuito testado e normalizado)."></textarea>
           </div>
 
           <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px dashed #cbd5e1; margin-bottom:12px;">
@@ -546,7 +582,6 @@
 
     firebase.initializeApp(firebaseConfig);
     
-    // NÓS ISOLADOS PARA TESTE V2 (Não afeta o app em produção)
     const dbDemandas = firebase.database().ref('demandas_v2');
     const dbMateriais = firebase.database().ref('materiais_v2');
     const dbMovs = firebase.database().ref('movimentacoes_v2');
@@ -845,6 +880,7 @@
           status: 'Pendente',
           data: new Date().toLocaleDateString('pt-BR'),
           foto: fotoBase64,
+          servicoExecutado: '',
           obsTecnico: '',
           materiais: []
         }).then(() => {
@@ -876,6 +912,8 @@
           }).join(', ');
         }
 
+        const servicoSpec = d.servicoExecutado || '';
+
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `
@@ -889,10 +927,11 @@
           <p style="font-size:13px; font-weight:700; color:#334155; margin-bottom:4px;">${d.categoria}</p>
           <p style="font-size:13px; color:#475569; background:#f8fafc; padding:10px; border-radius:8px; margin-bottom:8px;">${d.resumo}</p>
           ${d.foto ? `<img src="${d.foto}" class="img-preview" />` : ''}
-          ${(d.obsTecnico || matsTexto || d.fotoTecnico) ? `
+          ${(servicoSpec || d.obsTecnico || matsTexto || d.fotoTecnico) ? `
             <div class="tech-box">
-              <p style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:4px;">🛠️ Parecer da Manutenção:</p>
-              ${d.obsTecnico ? `<p style="font-size:12px; color:#334155; margin-bottom:4px;">${d.obsTecnico}</p>` : ''}
+              <p style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:4px;">🛠️ Serviço Executado:</p>
+              ${servicoSpec ? `<p style="font-size:13px; font-weight:600; color:#064e3b; margin-bottom:4px;">${servicoSpec}</p>` : ''}
+              ${d.obsTecnico ? `<p style="font-size:12px; color:#334155; margin-bottom:4px;"><em>Obs.: ${d.obsTecnico}</em></p>` : ''}
               ${matsTexto ? `<p style="font-size:12px; color:var(--primary-light);"><strong>Materiais:</strong> ${matsTexto}</p>` : ''}
               ${d.fotoTecnico ? `<img src="${d.fotoTecnico}" class="img-preview" />` : ''}
             </div>
@@ -923,9 +962,26 @@
       if (confirm("Excluir esta O.S.?")) dbDemandas.child(key).remove();
     }
 
-    // MODAL TÉCNICO COM BAIXA DE ESTOQUE
+    // MODAL TÉCNICO COM ESPECIFICAÇÃO DE SERVIÇO E BAIXA DE ESTOQUE
+    function toggleServicoOutro(sel) {
+      const box = document.getElementById('boxServicoOutro');
+      const inp = document.getElementById('modalServicoOutroTxt');
+      if (sel.value === '__OUTRO_SERVICO__') {
+        box.classList.remove('hidden');
+        inp.required = true;
+      } else {
+        box.classList.add('hidden');
+        inp.required = false;
+        inp.value = '';
+      }
+    }
+
     function abrirModalTecnico(key) {
       document.getElementById('modalKey').value = key;
+      document.getElementById('modalAcao').value = 'Substituição / Troca';
+      document.getElementById('modalServicoPadrao').value = '';
+      document.getElementById('boxServicoOutro').classList.add('hidden');
+      document.getElementById('modalServicoOutroTxt').value = '';
       document.getElementById('modalObs').value = '';
       document.getElementById('modalFoto').value = '';
       document.getElementById('containerMateriaisOS').innerHTML = '';
@@ -982,7 +1038,12 @@
       btn.disabled = true; btn.innerText = "Salvando...";
 
       const key = document.getElementById('modalKey').value;
-      const obs = document.getElementById('modalObs').value;
+      const acao = document.getElementById('modalAcao').value;
+      const servSel = document.getElementById('modalServicoPadrao').value;
+      const servOutro = document.getElementById('modalServicoOutroTxt').value.trim();
+      const servicoFinal = servSel === '__OUTRO_SERVICO__' ? `${acao} — ${servOutro}` : `${acao} — ${servSel}`;
+      const obs = document.getElementById('modalObs').value.trim();
+
       const demandaObj = demandasList.find(x => x.key === key);
       const localDestino = demandaObj ? `${demandaObj.bloco} - ${demandaObj.sala}` : 'O.S.';
 
@@ -1012,13 +1073,11 @@
               modo: modo
             });
 
-            // Se for Saída de item novo, desconta do estoque
             if (modo === 'Saída') {
               const novoSaldo = Math.max(0, Number(matDb.saldo || 0) - qtd);
               dbMateriais.child(selMat).update({ saldo: novoSaldo });
             }
 
-            // Registra no extrato de movimentações
             dbMovs.push({
               data: new Date().toLocaleDateString('pt-BR'),
               materialKey: selMat,
@@ -1035,6 +1094,7 @@
       const file = document.getElementById('modalFoto').files[0];
       comprimirFoto(file, fotoBase64 => {
         const updateData = {
+          servicoExecutado: servicoFinal,
           obsTecnico: obs,
           materiais: materiaisUsados,
           status: 'Concluído'
@@ -1050,21 +1110,46 @@
 
     // RELATÓRIOS E GRÁFICOS
     function renderRelatoriosEGraficos() {
-      // 1. Tabela O.S.
       const tbOS = document.getElementById('tabelaRelatorioOS');
       if (tbOS) {
-        tbOS.innerHTML = demandasList.map(d => `
-          <tr>
-            <td>${d.data}</td>
-            <td>${d.bloco} - ${d.sala}</td>
-            <td>${d.categoria}</td>
-            <td>${d.urgencia}</td>
-            <td><strong>${d.status}</strong></td>
-          </tr>
-        `).join('') || '<tr><td colspan="5" style="text-align:center; color:#94a3b8;">Sem registros.</td></tr>';
+        tbOS.innerHTML = demandasList.map(d => {
+          let matsHtml = '';
+          if (Array.isArray(d.materiais) && d.materiais.length > 0) {
+            const lista = d.materiais.map(m => m.modo === 'Parcial' ? `${m.nome} (parcial)` : `${m.nome} (${m.qtd}x)`).join(', ');
+            matsHtml = `<div style="font-size:11px; color:#059669; margin-top:3px;"><strong>Materiais aplicados:</strong> ${lista}</div>`;
+          }
+
+          let execHtml = '';
+          const textoServico = d.servicoExecutado || d.obsTecnico || '';
+          if (textoServico) {
+            execHtml = `<div style="font-size:12px; color:#064e3b; background:#ecfdf5; padding:6px 8px; border-radius:6px; margin-top:4px; border-left:3px solid #059669;">
+              <strong>Executado:</strong> ${textoServico}
+              ${(d.servicoExecutado && d.obsTecnico) ? `<div style="font-size:11px; color:#475569; margin-top:2px;">Obs.: ${d.obsTecnico}</div>` : ''}
+              ${matsHtml}
+            </div>`;
+          } else if (d.motivoPausa) {
+            execHtml = `<div style="font-size:11px; color:#dc2626; margin-top:4px;"><strong>Pausado:</strong> ${d.motivoPausa}</div>`;
+          } else {
+            execHtml = `<div style="font-size:11px; color:#94a3b8; font-style:italic; margin-top:3px;">Aguardando conclusão</div>`;
+          }
+
+          const urgTag = d.urgencia === 'Urgente' ? ' <span style="color:#dc2626; font-weight:bold;">(URGENTE)</span>' : '';
+
+          return `
+            <tr>
+              <td style="white-space:nowrap;">${d.data}</td>
+              <td><strong>${d.bloco}</strong><br><span style="font-size:11px; color:#64748b;">${d.sala}</span></td>
+              <td>${d.categoria}${urgTag}</td>
+              <td>
+                <div style="font-size:12px; color:#334155;"><strong>Problema:</strong> ${d.resumo}</div>
+                ${execHtml}
+              </td>
+              <td><strong>${d.status}</strong></td>
+            </tr>
+          `;
+        }).join('') || '<tr><td colspan="5" style="text-align:center; color:#94a3b8;">Sem registros.</td></tr>';
       }
 
-      // 2. Tabela Movimentações
       const tbMov = document.getElementById('tabelaMovimentacoes');
       if (tbMov) {
         tbMov.innerHTML = movsList.map(m => `
@@ -1078,7 +1163,6 @@
         `).join('') || '<tr><td colspan="5" style="text-align:center; color:#94a3b8;">Sem movimentações ainda.</td></tr>';
       }
 
-      // 3. Agregação para Gráficos e Ranking
       const catCounts = {};
       const blocoCounts = {};
       const matStats = {};
@@ -1111,7 +1195,6 @@
         `).join('') || '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Conclua uma O.S. com materiais para ver o ranking.</td></tr>';
       }
 
-      // Render Chart.js
       const ctxCat = document.getElementById('chartCategorias');
       const ctxBloco = document.getElementById('chartBlocos');
       if (!ctxCat || !ctxBloco || typeof Chart === 'undefined') return;
