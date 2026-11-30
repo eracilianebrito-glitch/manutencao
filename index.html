@@ -3,180 +3,1147 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistema de Manutenção - IFMS Coxim</title>
+  <title>Sistema de Manutenção & Almoxarifado - IFMS Coxim (V2)</title>
+  
+  <meta name="theme-color" content="#064e3b">
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  
+  <!-- Chart.js para Gráficos Profissionais -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: #f1f5f9; color: #334155; padding-bottom: 40px; }
-    header { background-color: #065f46; color: white; padding: 12px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    .header-content { max-width: 800px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-    .logo-box { background: white; color: #065f46; font-weight: bold; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 10px; }
-    .nav-tabs { background: white; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-around; max-width: 800px; margin: 0 auto; }
-    .tab-btn { background: none; border: none; padding: 12px 16px; font-size: 14px; font-weight: 600; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; width: 33.33%; text-align: center; }
-    .tab-btn.active { color: #059669; border-bottom-color: #059669; font-weight: bold; }
-    main { max-width: 800px; margin: 16px auto; padding: 0 12px; }
-    .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-    .badge { padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block; }
+    :root {
+      --primary: #064e3b;
+      --primary-light: #059669;
+      --primary-bg: #ecfdf5;
+      --bg-page: #f1f5f9;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --info: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg-page); color: var(--text-main); padding-bottom: 50px; }
+
+    /* Header */
+    header { background: linear-gradient(135deg, var(--primary) 0%, #047857 100%); color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .header-content { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .logo-box { background: white; color: var(--primary); font-weight: 800; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .env-badge { background: #fbbf24; color: #78350f; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-left: 6px; text-transform: uppercase; }
+
+    /* Navigation */
+    .nav-tabs { background: white; border-bottom: 1px solid var(--border); display: flex; max-width: 960px; margin: 0 auto; box-shadow: 0 1px 2px rgba(0,0,0,0.03); overflow-x: auto; }
+    .tab-btn { flex: 1; background: none; border: none; padding: 14px 10px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; }
+    .tab-btn:hover { background: #f8fafc; color: var(--primary); }
+    .tab-btn.active { color: var(--primary-light); border-bottom-color: var(--primary-light); font-weight: 700; }
+
+    main { max-width: 960px; margin: 18px auto; padding: 0 14px; }
+
+    /* Cards & Layout */
+    .card { background: white; border-radius: 12px; padding: 18px; margin-bottom: 14px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap; gap: 8px; }
+    .card-title { font-size: 16px; font-weight: 700; color: var(--primary); }
+
+    /* Badges & Status */
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; display: inline-block; }
     .badge-Pendente { background: #fef3c7; color: #92400e; }
     .badge-Andamento { background: #dbeafe; color: #1e40af; }
     .badge-Concluido { background: #d1fae5; color: #065f46; }
     .badge-Impedido { background: #fee2e2; color: #991b1b; }
+    .badge-ctrl-frac { background: #e0f2fe; color: #0369a1; font-size: 10px; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+    .badge-ctrl-unit { background: #f1f5f9; color: #475569; font-size: 10px; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+    .urgencia-urgente { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; }
+    .urgencia-normal { background: #f1f5f9; color: #475569; padding: 2px 7px; border-radius: 6px; font-size: 10px; }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 12px; font-weight: bold; color: #475569; margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #f8fafc; }
-    .btn { background: #059669; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; width: 100%; }
-    .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; margin-left: 4px; }
-    .btn-blue { background: #2563eb; color: white; }
-    .btn-amber { background: #d97706; color: white; }
-    .btn-red { background: #dc2626; color: white; }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
-    .stat-card { background: white; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; }
-    .stat-val { font-size: 22px; font-weight: 800; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px; text-align: left; border-bottom: 1px solid #e2e8f0; }
-    th { background: #f8fafc; font-weight: bold; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #f8fafc; transition: border-color 0.2s; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-light); background: white; }
+
+    /* Buttons */
+    .btn { background: var(--primary-light); color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: opacity 0.2s; }
+    .btn:hover { opacity: 0.92; }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 6px; }
+    .btn-blue { background: var(--info); color: white; }
+    .btn-amber { background: var(--warning); color: white; }
+    .btn-red { background: var(--danger); color: white; }
+    .btn-outline { background: white; color: var(--primary); border: 1px solid var(--primary-light); }
+    .btn-logout { background: rgba(255,255,255,0.18); color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; margin-left: 8px; }
+
+    /* KPIs */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat-card { background: white; padding: 14px; border-radius: 10px; border: 1px solid var(--border); text-align: center; }
+    .stat-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+    .stat-val { font-size: 24px; font-weight: 800; color: var(--primary); }
+
+    /* Tables */
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 700; color: #475569; font-size: 11px; text-transform: uppercase; }
+    tr:hover td { background: #f8fafc; }
+
+    /* Sub-tabs & Charts */
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .sub-tab-btn { flex: 1; min-width: 120px; padding: 9px 12px; border: 1px solid #cbd5e1; background: white; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--text-muted); cursor: pointer; text-align: center; }
+    .sub-tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .chart-box { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+
+    /* Helpers */
     .hidden { display: none !important; }
+    .img-preview { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 8px; border: 1px solid #cbd5e1; object-fit: cover; }
+    .tech-box { background: var(--primary-bg); padding: 12px; border-radius: 8px; border: 1px solid #a7f3d0; margin-top: 10px; }
+
+    /* Modals */
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.65); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; backdrop-filter: blur(2px); }
+    .modal-card { background: white; border-radius: 14px; padding: 22px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); }
+
+    /* Login */
+    .login-container { max-width: 380px; margin: 60px auto 0 auto; text-align: center; padding: 0 16px; }
+    .pin-input { font-size: 26px; text-align: center; letter-spacing: 14px; font-weight: 800; padding: 12px; margin-bottom: 14px; }
+
+    /* Material Row in Modal */
+    .mat-row { background: white; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+    .mat-row-top { display: flex; gap: 6px; margin-bottom: 6px; }
+    .mat-row-bottom { display: flex; gap: 6px; align-items: center; }
+
+    @media print {
+      header, .nav-tabs, .sub-tabs, .btn, .no-print { display: none !important; }
+      body { background: white; }
+      .card, .chart-box { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="header-content">
-      <div style="display:flex; align-items:center;">
-        <div class="logo-box">IF</div>
-        <div>
-          <h1 style="font-size:16px;">IFMS Campus Coxim</h1>
-          <p style="font-size:11px; opacity:0.8;">Manutenção & Ordens de Serviço</p>
+  <!-- TELA DE LOGIN -->
+  <div id="sec-login" class="login-container">
+    <div class="card" style="padding: 28px 24px;">
+      <div class="logo-box" style="margin: 0 auto 14px auto; width: 52px; height: 52px; font-size: 20px; background: var(--primary); color: white;">IF</div>
+      <h2 style="color: var(--primary); font-size: 20px; margin-bottom: 4px;">IFMS Campus Coxim</h2>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 22px;">Manutenção & Almoxarifado <span class="env-badge">Versão Teste</span></p>
+      
+      <form onsubmit="autenticarPin(event)">
+        <div class="form-group">
+          <label>Digite seu PIN de Acesso</label>
+          <input type="password" id="inputPin" class="pin-input" maxlength="4" placeholder="••••" required pattern="[0-9]*" inputmode="numeric">
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:18px; font-size:13px; color:#475569;">
+          <input type="checkbox" id="chkLembrar" checked style="width:auto;">
+          <label for="chkLembrar" style="margin:0; font-weight:normal; cursor:pointer;">Manter conectado</label>
+        </div>
+        <button type="submit" class="btn btn-block">Acessar Sistema</button>
+      </form>
+      <p style="font-size:11px; color:#94a3b8; margin-top:16px;">Gestão: 6789 | Oficial: 1234</p>
+    </div>
+  </div>
+
+  <!-- APLICAÇÃO PRINCIPAL -->
+  <div id="app-main" class="hidden">
+    <header>
+      <div class="header-content">
+        <div style="display:flex; align-items:center;">
+          <div class="logo-box">IF</div>
+          <div>
+            <h1 style="font-size:16px; display:flex; align-items:center;">
+              IFMS Campus Coxim <span class="env-badge">Teste V2</span>
+            </h1>
+            <p style="font-size:11px; opacity:0.85;">
+              <span id="labelPerfil"></span>
+              <button onclick="fazerLogout()" class="btn-logout">Sair 🔒</button>
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="nav-tabs">
+      <button onclick="switchTab('demandas')" id="tab-demandas" class="tab-btn active">📋 Demandas</button>
+      <button onclick="switchTab('nova')" id="tab-nova" class="tab-btn">➕ Nova O.S.</button>
+      <button onclick="switchTab('estoque')" id="tab-estoque" class="tab-btn">📦 Almoxarifado</button>
+      <button onclick="switchTab('relatorio')" id="tab-relatorio" class="tab-btn">📊 Relatórios & Gráficos</button>
+    </div>
+
+    <main>
+      <!-- ABA 1: DEMANDAS -->
+      <section id="sec-demandas">
+        <div id="listaDemandas"><p style="text-align:center; padding:30px; color:#94a3b8;">Carregando demandas de teste...</p></div>
+      </section>
+
+      <!-- ABA 2: NOVA O.S. -->
+      <section id="sec-nova" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Abrir Nova Ordem de Serviço</h2>
+          </div>
+          <form onsubmit="salvarNovaOS(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Bloco / Local *</label>
+                <select id="osBloco" required>
+                  <option value="">Selecione o local...</option>
+                  <option value="Bloco Administrativo">Bloco Administrativo</option>
+                  <option value="Bloco de Ensino">Bloco de Ensino</option>
+                  <option value="Bloco de Laboratórios">Bloco de Laboratórios</option>
+                  <option value="Hotel Tecnológico">Hotel Tecnológico</option>
+                  <option value="LAREN">LAREN</option>
+                  <option value="Refeitório">Refeitório</option>
+                  <option value="Área Externa / Quadra">Área Externa / Quadra</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Sala / Ambiente Específico *</label>
+                <input type="text" id="osSala" required placeholder="Ex: Sala 04, Banheiro">
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Categoria do Serviço *</label>
+                <select id="osCategoria" required>
+                  <option value="Elétrica">⚡ Elétrica</option>
+                  <option value="Hidráulica">💧 Hidráulica</option>
+                  <option value="Ferragens / Serralheria">🔑 Ferragens / Serralheria</option>
+                  <option value="Alvenaria / Civil">🧱 Alvenaria / Civil</option>
+                  <option value="Impermeabilização / Vedação">🛡️ Impermeabilização / Vedação</option>
+                  <option value="Pintura">🎨 Pintura</option>
+                  <option value="Ar Condicionado">❄️ Ar Condicionado</option>
+                  <option value="Limpeza / Geral">🛠️ Manutenção Geral</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Prioridade *</label>
+                <select id="osUrgencia" required>
+                  <option value="Normal">Normal</option>
+                  <option value="Urgente">🚨 URGENTE</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Solicitante *</label>
+              <input type="text" id="osSolicitante" required placeholder="Ex: Prof. Carlos">
+            </div>
+
+            <div class="form-group">
+              <label>Descrição do Problema *</label>
+              <textarea id="osResumo" required rows="3" placeholder="Descreva o que precisa ser feito..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Foto do Problema (Opcional)</label>
+              <input type="file" id="osFoto" accept="image/*">
+            </div>
+
+            <button type="submit" id="btnSalvarOS" class="btn btn-block">Registrar Ordem de Serviço</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ABA 3: ALMOXARIFADO / ESTOQUE -->
+      <section id="sec-estoque" class="hidden">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Itens Cadastrados</div>
+            <div id="estTotalItens" class="stat-val">0</div>
+          </div>
+          <div class="stat-card" style="border-color:#fde68a; background:#fffbeb;">
+            <div class="stat-label" style="color:#b45309;">Alerta Reposição</div>
+            <div id="estAlertaRepor" class="stat-val" style="color:#d97706;">0</div>
+          </div>
+          <div class="stat-card" style="border-color:#fecaca; background:#fef2f2;">
+            <div class="stat-label" style="color:#b91c1c;">Sem Estoque</div>
+            <div id="estSemEstoque" class="stat-val" style="color:#dc2626;">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📦 Controle de Materiais (Almoxarifado)</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button onclick="abrirModalNovoMaterial()" class="btn btn-sm">+ Novo Material</button>
+              <button onclick="abrirModalImportar()" class="btn btn-sm btn-outline">📋 Colar do Excel</button>
+              <button id="btnCargaInicial" onclick="carregarBaseNovembro()" class="btn btn-sm btn-blue">⚡ Carregar Lista Nov/2026</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="buscaEstoque" onkeyup="renderEstoque()" placeholder="🔍 Buscar material por nome ou categoria...">
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Material</th>
+                  <th>Categoria</th>
+                  <th>Controle</th>
+                  <th>Saldo</th>
+                  <th>Mín.</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaEstoque"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 4: RELATÓRIOS & GRÁFICOS -->
+      <section id="sec-relatorio" class="hidden">
+        <div class="sub-tabs no-print">
+          <button id="subtab-graficos" class="sub-tab-btn active" onclick="switchRelatorioTab('graficos')">📈 Painel de Gráficos</button>
+          <button id="subtab-os" class="sub-tab-btn" onclick="switchRelatorioTab('os')">📋 Relatório de O.S.</button>
+          <button id="subtab-mov" class="sub-tab-btn" onclick="switchRelatorioTab('mov')">🔄 Histórico de Movimentações</button>
+        </div>
+
+        <!-- SUB-ABA GRÁFICOS -->
+        <div id="rel-visao-graficos">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="font-size:15px; color:var(--primary);">Indicadores Gerenciais de Manutenção</h3>
+            <button onclick="window.print()" class="btn btn-sm btn-blue no-print">🖨️ Imprimir / PDF</button>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-box">
+              <h4 style="font-size:13px; color:#475569; margin-bottom:10px;">Consumo de Materiais por Categoria</h4>
+              <canvas id="chartCategorias" height="220"></canvas>
+            </div>
+            <div class="chart-box">
+              <h4 style="font-size:13px; color:#475569; margin-bottom:10px;">Ordens de Serviço por Bloco / Local</h4>
+              <canvas id="chartBlocos" height="220"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4 style="font-size:13px; color:var(--primary); margin-bottom:10px;">🏆 Materiais Mais Utilizados nas O.S.</h4>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Material</th>
+                    <th>Categoria</th>
+                    <th>Baixas do Estoque (Un. Fechadas)</th>
+                    <th>Reaproveitamentos (Uso Parcial)</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaTopMateriais"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-ABA RELATÓRIO O.S. -->
+        <div id="rel-visao-os" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Resumo Geral das Ordens de Serviço</h3>
+              <button onclick="window.print()" class="btn btn-sm btn-blue no-print">🖨️ Imprimir / PDF</button>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Local</th>
+                    <th>Categoria</th>
+                    <th>Urgência</th>
+                    <th>Situação</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaRelatorioOS"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-ABA MOVIMENTAÇÕES -->
+        <div id="rel-visao-mov" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Extrato de Entradas, Saídas e Uso Parcial</h3>
+              <button onclick="window.print()" class="btn btn-sm btn-blue no-print">🖨️ Imprimir / PDF</button>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Material</th>
+                    <th>Operação</th>
+                    <th>Qtd.</th>
+                    <th>Destino / Referência</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaMovimentacoes"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL: CONCLUSÃO DO OFICIAL DE MANUTENÇÃO -->
+    <div id="modalTecnico" class="modal-overlay hidden">
+      <div class="modal-card">
+        <h3 style="color:var(--primary); margin-bottom:12px; font-size:16px;">🛠️ Concluir Ordem de Serviço</h3>
+        <form onsubmit="salvarRespostaTecnico(event)">
+          <input type="hidden" id="modalKey">
+          
+          <div class="form-group">
+            <label>Parecer / Serviço Realizado *</label>
+            <textarea id="modalObs" required rows="3" placeholder="Ex: Vedação da calha com PU e troca da tomada."></textarea>
+          </div>
+
+          <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px dashed #cbd5e1; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <label style="color:var(--primary); margin:0;">📦 Materiais Utilizados</label>
+              <button type="button" onclick="adicionarLinhaMaterialOS()" class="btn btn-sm btn-blue">+ Adicionar Item</button>
+            </div>
+            <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">
+              Para itens como PU ou fita: selecione <strong>"Retirada de Item Novo"</strong> apenas se abriu um fechado, ou <strong>"Uso Parcial (Já Aberto)"</strong> se reaproveitou um em uso.
+            </p>
+            <div id="containerMateriaisOS"></div>
+          </div>
+
+          <div class="form-group">
+            <label>Foto do Serviço Concluído (Opcional)</label>
+            <input type="file" id="modalFoto" accept="image/*">
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:16px;">
+            <button type="submit" id="btnSalvarModal" class="btn" style="flex:1;">Salvar e Concluir O.S.</button>
+            <button type="button" onclick="fecharModal('modalTecnico')" class="btn btn-red">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: NOVO MATERIAL NO ALMOXARIFADO -->
+    <div id="modalNovoMaterial" class="modal-overlay hidden">
+      <div class="modal-card">
+        <h3 style="color:var(--primary); margin-bottom:14px; font-size:16px;">➕ Cadastrar Material no Estoque</h3>
+        <form onsubmit="salvarNovoMaterial(event)">
+          <div class="form-group">
+            <label>Nome Padronizado do Material *</label>
+            <input type="text" id="matNome" required placeholder="Ex: Selante PU 400g">
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Categoria *</label>
+              <select id="matCategoria" required>
+                <option value="Elétrica">Elétrica</option>
+                <option value="Hidráulica">Hidráulica</option>
+                <option value="Ferragens / Serralheria">Ferragens / Serralheria</option>
+                <option value="Alvenaria / Civil">Alvenaria / Civil</option>
+                <option value="Impermeabilização / Vedação">Impermeabilização / Vedação</option>
+                <option value="Pintura">Pintura</option>
+                <option value="Ar Condicionado">Ar Condicionado</option>
+                <option value="Limpeza / Geral">Limpeza / Geral</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tipo de Controle *</label>
+              <select id="matControle" required>
+                <option value="Unitário">Unitário (Peça inteira)</option>
+                <option value="Fracionado">Fracionado (Baixa na abertura)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Unidade de Medida *</label>
+              <input type="text" id="matUnidade" required value="un." placeholder="un., tubo, rolo, saco...">
+            </div>
+            <div class="form-group">
+              <label>Saldo Inicial *</label>
+              <input type="number" id="matSaldo" required min="0" value="0">
+            </div>
+            <div class="form-group">
+              <label>Estoque Mínimo *</label>
+              <input type="number" id="matMinimo" required min="0" value="5">
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:14px;">
+            <button type="submit" class="btn" style="flex:1;">Cadastrar Material</button>
+            <button type="button" onclick="fecharModal('modalNovoMaterial')" class="btn btn-red">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: ENTRADA / AJUSTE DE ESTOQUE -->
+    <div id="modalEntradaEstoque" class="modal-overlay hidden">
+      <div class="modal-card" style="max-width:420px;">
+        <h3 style="color:var(--primary); margin-bottom:10px; font-size:16px;">📥 Movimentar Estoque</h3>
+        <p id="entMatTitulo" style="font-size:13px; font-weight:bold; color:#334155; margin-bottom:12px;"></p>
+        <form onsubmit="salvarMovimentacaoManual(event)">
+          <input type="hidden" id="entMatKey">
+          <div class="form-group">
+            <label>Tipo de Operação *</label>
+            <select id="entTipo" required>
+              <option value="Entrada">➕ Entrada (Compra / Reposição)</option>
+              <option value="Saída">➖ Saída Avulsa (Baixa Manual)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Quantidade *</label>
+            <input type="number" id="entQtd" required min="1" value="1">
+          </div>
+          <div class="form-group">
+            <label>Observação / Nota Fiscal / Destino</label>
+            <input type="text" id="entObs" placeholder="Ex: Compra empenho 2026NE001">
+          </div>
+          <div style="display:flex; gap:8px; margin-top:14px;">
+            <button type="submit" class="btn" style="flex:1;">Confirmar Lançamento</button>
+            <button type="button" onclick="fecharModal('modalEntradaEstoque')" class="btn btn-red">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: IMPORTAR DO EXCEL -->
+    <div id="modalImportar" class="modal-overlay hidden">
+      <div class="modal-card">
+        <h3 style="color:var(--primary); margin-bottom:8px; font-size:16px;">📋 Importar Materiais do Excel</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+          Copie as colunas da sua planilha no formato: <strong>Nome | Categoria | Unidade | Saldo</strong> (uma linha por item) e cole abaixo:
+        </p>
+        <textarea id="txtImportExcel" rows="6" placeholder="Exemplo:&#10;Disjuntor 20A	Elétrica	un.	10&#10;Torneira Jardim	Hidráulica	un.	4"></textarea>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button type="button" onclick="processarImportacaoExcel()" class="btn" style="flex:1;">Importar Itens</button>
+          <button type="button" onclick="fecharModal('modalImportar')" class="btn btn-red">Cancelar</button>
         </div>
       </div>
     </div>
-  </header>
-
-  <div class="nav-tabs">
-    <button onclick="switchTab('demandas')" id="tab-demandas" class="tab-btn active">Demandas</button>
-    <button onclick="switchTab('nova')" id="tab-nova" class="tab-btn">Nova O.S.</button>
-    <button onclick="switchTab('relatorio')" id="tab-relatorio" class="tab-btn">Relatório</button>
   </div>
 
-  <main>
-    <!-- LISTA DE DEMANDAS -->
-    <section id="sec-demandas">
-      <div id="listaDemandas"></div>
-    </section>
-
-    <!-- NOVA OS -->
-    <section id="sec-nova" class="hidden">
-      <div class="card">
-        <h2 style="font-size:16px; margin-bottom:12px; color:#065f46;">Abrir Nova Ordem de Serviço</h2>
-        <form onsubmit="salvarNovaOS(event)">
-          <div class="form-group">
-            <label>Bloco *</label>
-            <select id="osBloco" required>
-              <option value="Bloco A">Bloco A</option>
-              <option value="Bloco B">Bloco B</option>
-              <option value="Bloco C">Bloco C</option>
-              <option value="Administrativo">Administrativo</option>
-              <option value="Quadra">Quadra Esportiva</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Sala / Local *</label>
-            <input type="text" id="osSala" required placeholder="Ex: Sala 04, Banheiro">
-          </div>
-          <div class="form-group">
-            <label>Tipo de Serviço *</label>
-            <select id="osCategoria" required>
-              <option value="Elétrico">Elétrico</option>
-              <option value="Hidráulico">Hidráulico</option>
-              <option value="Pintura">Pintura</option>
-              <option value="Limpeza">Limpeza</option>
-              <option value="Manutenção Geral">Manutenção Geral</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Solicitante (Seu Nome) *</label>
-            <input type="text" id="osSolicitante" required placeholder="Ex: Prof. Carlos">
-          </div>
-          <div class="form-group">
-            <label>Resumo do Problema *</label>
-            <textarea id="osResumo" required rows="3" placeholder="Descreva brevemente o problema..."></textarea>
-          </div>
-          <button type="submit" class="btn">Enviar Ordem de Serviço</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- RELATÓRIO -->
-    <section id="sec-relatorio" class="hidden">
-      <div class="stats-grid">
-        <div class="stat-card"><div style="font-size:11px; color:#64748b;">Total</div><div id="statTotal" class="stat-val">0</div></div>
-        <div class="stat-card"><div style="font-size:11px; color:#059669;">Concluídas</div><div id="statConcluidas" class="stat-val">0</div></div>
-      </div>
-      <div class="card">
-        <button onclick="window.print()" class="btn btn-sm btn-blue" style="margin-bottom:12px; width:100%;">Imprimir / Salvar PDF</button>
-        <table>
-          <thead>
-            <tr><th>Data</th><th>Local</th><th>Serviço</th><th>Status</th></tr>
-          </thead>
-          <tbody id="tabelaRelatorio"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
   <script>
-    var demandas = [];
+    const PIN_GESTOR = "6789";
+    const PIN_TECNICO = "1234";
 
-    function inicializar() {
-      var salvas = localStorage.getItem('ifms_demandas_v3');
-      if (salvas) {
-        try { demandas = JSON.parse(salvas); } catch(e) { demandas = []; }
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8mh9ZwCEubDx0IQy_b-ZbKTkO2HNbsV4",
+      authDomain: "manutencao-cx.firebaseapp.com",
+      databaseURL: "https://manutencao-cx-default-rtdb.firebaseio.com",
+      projectId: "manutencao-cx",
+      storageBucket: "manutencao-cx.firebasestorage.app",
+      messagingSenderId: "1057274148404",
+      appId: "1:1057274148404:web:94f56772080d6f4fd5fc61",
+      measurementId: "G-VC1WZ91R1M"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    
+    // NÓS ISOLADOS PARA TESTE V2 (Não afeta o app em produção)
+    const dbDemandas = firebase.database().ref('demandas_v2');
+    const dbMateriais = firebase.database().ref('materiais_v2');
+    const dbMovs = firebase.database().ref('movimentacoes_v2');
+
+    let usuarioAtual = localStorage.getItem('ifms_v2_role') || null;
+    let demandasList = [];
+    let materiaisMap = {};
+    let materiaisList = [];
+    let movsList = [];
+    let chartCatInstance = null;
+    let chartBlocoInstance = null;
+
+    window.onload = function() {
+      if (usuarioAtual) carregarInterfacePorPerfil(usuarioAtual);
+    };
+
+    function autenticarPin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('inputPin').value;
+      const manter = document.getElementById('chkLembrar').checked;
+      let role = pin === PIN_GESTOR ? 'gestor' : (pin === PIN_TECNICO ? 'tecnico' : null);
+      if (!role) {
+        alert("PIN incorreto!");
+        document.getElementById('inputPin').value = '';
+        return;
       }
-      if (!demandas || demandas.length === 0) {
-        demandas = [
-          { id: 1, bloco: 'Bloco A', sala: 'Lab 03', categoria: 'Elétrico', solicitante: 'Prof. Ricardo', resumo: 'Tomadas sem energia.', status: 'Pendente', data: '04/11/2026', motivoPausa: '' },
-          { id: 2, bloco: 'Bloco B', sala: 'Banheiro', categoria: 'Hidráulico', solicitante: 'Coord. Ana', resumo: 'Torneira a pingar.', status: 'Concluído', data: '04/11/2026', motivoPausa: '' }
-        ];
-      }
-      salvarEAtualizar();
+      if (manter) localStorage.setItem('ifms_v2_role', role);
+      carregarInterfacePorPerfil(role);
     }
 
-    function salvarEAtualizar() {
-      localStorage.setItem('ifms_demandas_v3', JSON.stringify(demandas));
-      renderDemandas();
-      renderRelatorio();
+    function fazerLogout() {
+      localStorage.removeItem('ifms_v2_role');
+      usuarioAtual = null;
+      document.getElementById('app-main').className = 'hidden';
+      document.getElementById('sec-login').className = 'login-container';
+      document.getElementById('inputPin').value = '';
+    }
+
+    function carregarInterfacePorPerfil(role) {
+      usuarioAtual = role;
+      document.getElementById('sec-login').className = 'hidden';
+      document.getElementById('app-main').className = '';
+
+      const isTecnico = role === 'tecnico';
+      document.getElementById('labelPerfil').innerText = isTecnico ? "Oficial de Manutenção" : "Gestão / Coordenação";
+      document.getElementById('tab-nova').style.display = isTecnico ? 'none' : 'block';
+      document.getElementById('tab-estoque').style.display = isTecnico ? 'none' : 'block';
+      document.getElementById('tab-relatorio').style.display = isTecnico ? 'none' : 'block';
+      switchTab('demandas');
     }
 
     function switchTab(tab) {
-      document.getElementById('sec-demandas').className = 'hidden';
-      document.getElementById('sec-nova').className = 'hidden';
-      document.getElementById('sec-relatorio').className = 'hidden';
+      ['demandas', 'nova', 'estoque', 'relatorio'].forEach(t => {
+        document.getElementById('sec-' + t).className = (t === tab) ? '' : 'hidden';
+        const btn = document.getElementById('tab-' + t);
+        if (btn) btn.className = 'tab-btn' + (t === tab ? ' active' : '');
+      });
+      if (tab === 'relatorio') renderRelatoriosEGraficos();
+    }
 
-      document.getElementById('tab-demandas').className = 'tab-btn';
-      document.getElementById('tab-nova').className = 'tab-btn';
-      document.getElementById('tab-relatorio').className = 'tab-btn';
+    function switchRelatorioTab(sub) {
+      ['graficos', 'os', 'mov'].forEach(s => {
+        document.getElementById('rel-visao-' + s).className = (s === sub) ? '' : 'hidden';
+        document.getElementById('subtab-' + s).className = 'sub-tab-btn' + (s === sub ? ' active' : '');
+      });
+      if (sub === 'graficos') renderRelatoriosEGraficos();
+    }
 
-      document.getElementById('sec-' + tab).className = '';
-      document.getElementById('tab-' + tab).className = 'tab-btn active';
+    // LISTENERS FIREBASE
+    dbDemandas.on('value', snap => {
+      demandasList = [];
+      const data = snap.val();
+      if (data) {
+        Object.keys(data).forEach(k => demandasList.unshift({ ...data[k], key: k }));
+      }
+      renderDemandas();
+      renderRelatoriosEGraficos();
+    });
+
+    dbMateriais.on('value', snap => {
+      materiaisMap = snap.val() || {};
+      materiaisList = Object.keys(materiaisMap).map(k => ({ ...materiaisMap[k], key: k }))
+        .sort((a, b) => a.nome.localeCompare(b.nome));
+      renderEstoque();
+      renderRelatoriosEGraficos();
+    });
+
+    dbMovs.on('value', snap => {
+      movsList = [];
+      const data = snap.val();
+      if (data) {
+        Object.keys(data).forEach(k => movsList.unshift({ ...data[k], key: k }));
+      }
+      renderRelatoriosEGraficos();
+    });
+
+    // CARGA INICIAL DA PLANILHA NOV/2026
+    function carregarBaseNovembro() {
+      if (materiaisList.length > 0 && !confirm("Já existem itens cadastrados. Deseja adicionar os 22 itens padrão de Nov/2026 mesmo assim?")) return;
+      const base = [
+        { nome: "Manta asfáltica", categoria: "Impermeabilização / Vedação", controle: "Fracionado", unidade: "rolo", saldo: 5, minimo: 2 },
+        { nome: "Cano PVC 50mm", categoria: "Hidráulica", controle: "Unitário", unidade: "barra", saldo: 4, minimo: 2 },
+        { nome: "Tomada simples 10A", categoria: "Elétrica", controle: "Unitário", unidade: "un.", saldo: 15, minimo: 5 },
+        { nome: "Fechadura", categoria: "Ferragens / Serralheria", controle: "Unitário", unidade: "un.", saldo: 4, minimo: 2 },
+        { nome: "Lâmpada", categoria: "Elétrica", controle: "Unitário", unidade: "un.", saldo: 20, minimo: 6 },
+        { nome: "Fita isolante", categoria: "Elétrica", controle: "Fracionado", unidade: "rolo", saldo: 10, minimo: 4 },
+        { nome: "Selante PU", categoria: "Impermeabilização / Vedação", controle: "Fracionado", unidade: "tubo", saldo: 6, minimo: 3 },
+        { nome: "Pedaço de mola", categoria: "Ferragens / Serralheria", controle: "Unitário", unidade: "un.", saldo: 3, minimo: 2 },
+        { nome: "Fita veda rosca", categoria: "Hidráulica", controle: "Fracionado", unidade: "rolo", saldo: 8, minimo: 3 },
+        { nome: "Bucha 8mm", categoria: "Ferragens / Serralheria", controle: "Unitário", unidade: "un.", saldo: 100, minimo: 20 },
+        { nome: "Parafuso para vaso sanitário", categoria: "Hidráulica", controle: "Unitário", unidade: "un.", saldo: 10, minimo: 4 },
+        { nome: "Torneira de balcão", categoria: "Hidráulica", controle: "Unitário", unidade: "un.", saldo: 5, minimo: 2 },
+        { nome: "Parafuso", categoria: "Ferragens / Serralheria", controle: "Unitário", unidade: "un.", saldo: 150, minimo: 30 },
+        { nome: "Bucha 6mm", categoria: "Ferragens / Serralheria", controle: "Unitário", unidade: "un.", saldo: 100, minimo: 20 },
+        { nome: "Abraçadeira de nylon (Enforca-gato)", categoria: "Elétrica", controle: "Unitário", unidade: "un.", saldo: 80, minimo: 20 },
+        { nome: "Cimento", categoria: "Alvenaria / Civil", controle: "Fracionado", unidade: "saco", saldo: 4, minimo: 2 },
+        { nome: "Pedra / Brita", categoria: "Alvenaria / Civil", controle: "Fracionado", unidade: "saco", saldo: 5, minimo: 2 },
+        { nome: "Areia", categoria: "Alvenaria / Civil", controle: "Fracionado", unidade: "saco", saldo: 5, minimo: 2 },
+        { nome: "Cano PVC 100mm", categoria: "Hidráulica", controle: "Unitário", unidade: "barra", saldo: 3, minimo: 2 },
+        { nome: "Lâmpada tubular LED", categoria: "Elétrica", controle: "Unitário", unidade: "un.", saldo: 25, minimo: 8 },
+        { nome: "Kit Alvenaria (Cimento, areia e tijolo)", categoria: "Alvenaria / Civil", controle: "Fracionado", unidade: "un.", saldo: 2, minimo: 1 },
+        { nome: "Pino elétrico", categoria: "Elétrica", controle: "Unitário", unidade: "un.", saldo: 12, minimo: 5 }
+      ];
+      base.forEach(item => dbMateriais.push(item));
+      alert("Base de 22 materiais carregada com sucesso!");
+    }
+
+    // RENDER ALMOXARIFADO
+    function renderEstoque() {
+      const tb = document.getElementById('tabelaEstoque');
+      if (!tb) return;
+      const termo = (document.getElementById('buscaEstoque').value || '').toLowerCase();
+
+      let totalItens = materiaisList.length;
+      let alertaRepor = 0;
+      let semEstoque = 0;
+
+      tb.innerHTML = '';
+      materiaisList.forEach(m => {
+        const saldo = Number(m.saldo || 0);
+        const min = Number(m.minimo || 0);
+        if (saldo <= 0) semEstoque++;
+        else if (saldo <= min) alertaRepor++;
+
+        if (termo && !m.nome.toLowerCase().includes(termo) && !m.categoria.toLowerCase().includes(termo)) return;
+
+        let statusBadge = '<span class="badge badge-Concluido">OK</span>';
+        if (saldo <= 0) statusBadge = '<span class="badge badge-Impedido">Sem Estoque</span>';
+        else if (saldo <= min) statusBadge = '<span class="badge badge-Pendente">Repor</span>';
+
+        const ctrlBadge = m.controle === 'Fracionado'
+          ? '<span class="badge-ctrl-frac">Fracionado (Abertura)</span>'
+          : '<span class="badge-ctrl-unit">Unitário</span>';
+
+        tb.innerHTML += `
+          <tr>
+            <td><strong>${m.nome}</strong></td>
+            <td>${m.categoria}</td>
+            <td>${ctrlBadge}</td>
+            <td><strong>${saldo}</strong> ${m.unidade || 'un.'}</td>
+            <td>${min}</td>
+            <td>${statusBadge}</td>
+            <td style="text-align:right; white-space:nowrap;">
+              <button onclick="abrirModalEntrada('${m.key}')" class="btn btn-sm">+/- Mov.</button>
+              <button onclick="excluirMaterial('${m.key}')" class="btn btn-sm btn-red">X</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      if (tb.innerHTML === '') {
+        tb.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:20px;">Nenhum material encontrado. Clique em "Carregar Lista Nov/2026" para começar.</td></tr>';
+      }
+
+      document.getElementById('estTotalItens').innerText = totalItens;
+      document.getElementById('estAlertaRepor').innerText = alertaRepor;
+      document.getElementById('estSemEstoque').innerText = semEstoque;
+    }
+
+    function abrirModalNovoMaterial() { document.getElementById('modalNovoMaterial').className = 'modal-overlay'; }
+    function abrirModalImportar() { document.getElementById('modalImportar').className = 'modal-overlay'; }
+    function fecharModal(id) { document.getElementById(id).className = 'modal-overlay hidden'; }
+
+    function salvarNovoMaterial(e) {
+      e.preventDefault();
+      const novo = {
+        nome: document.getElementById('matNome').value.trim(),
+        categoria: document.getElementById('matCategoria').value,
+        controle: document.getElementById('matControle').value,
+        unidade: document.getElementById('matUnidade').value.trim() || 'un.',
+        saldo: Number(document.getElementById('matSaldo').value || 0),
+        minimo: Number(document.getElementById('matMinimo').value || 5)
+      };
+      dbMateriais.push(novo).then(() => {
+        document.getElementById('matNome').value = '';
+        fecharModal('modalNovoMaterial');
+      });
+    }
+
+    function processarImportacaoExcel() {
+      const texto = document.getElementById('txtImportExcel').value.trim();
+      if (!texto) return;
+      const linhas = texto.split('\n');
+      let count = 0;
+      linhas.forEach(l => {
+        const cols = l.split('\t').length > 1 ? l.split('\t') : l.split(';');
+        if (cols[0] && cols[0].trim()) {
+          dbMateriais.push({
+            nome: cols[0].trim(),
+            categoria: (cols[1] && cols[1].trim()) || 'Limpeza / Geral',
+            unidade: (cols[2] && cols[2].trim()) || 'un.',
+            saldo: Number(cols[3]) || 0,
+            controle: 'Unitário',
+            minimo: 5
+          });
+          count++;
+        }
+      });
+      alert(count + " materiais importados com sucesso!");
+      document.getElementById('txtImportExcel').value = '';
+      fecharModal('modalImportar');
+    }
+
+    function abrirModalEntrada(key) {
+      const m = materiaisMap[key];
+      if (!m) return;
+      document.getElementById('entMatKey').value = key;
+      document.getElementById('entMatTitulo').innerText = `${m.nome} (Saldo atual: ${m.saldo} ${m.unidade})`;
+      document.getElementById('entQtd').value = 1;
+      document.getElementById('entObs').value = '';
+      document.getElementById('modalEntradaEstoque').className = 'modal-overlay';
+    }
+
+    function salvarMovimentacaoManual(e) {
+      e.preventDefault();
+      const key = document.getElementById('entMatKey').value;
+      const tipo = document.getElementById('entTipo').value;
+      const qtd = Number(document.getElementById('entQtd').value);
+      const obs = document.getElementById('entObs').value.trim() || 'Ajuste Manual Almoxarifado';
+      const m = materiaisMap[key];
+      if (!m) return;
+
+      const novoSaldo = tipo === 'Entrada' ? (Number(m.saldo) + qtd) : Math.max(0, Number(m.saldo) - qtd);
+      dbMateriais.child(key).update({ saldo: novoSaldo });
+      dbMovs.push({
+        data: new Date().toLocaleDateString('pt-BR'),
+        materialKey: key,
+        materialNome: m.nome,
+        categoria: m.categoria,
+        tipo: tipo,
+        qtd: qtd,
+        destino: obs
+      });
+      fecharModal('modalEntradaEstoque');
+    }
+
+    function excluirMaterial(key) {
+      if (confirm("Remover este material do cadastro?")) dbMateriais.child(key).remove();
+    }
+
+    // DEMANDAS & O.S.
+    function comprimirFoto(file, cb) {
+      if (!file) { cb(''); return; }
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const max = 600;
+          let w = img.width, h = img.height;
+          if (w > h && w > max) { h *= max / w; w = max; }
+          else if (h > max) { w *= max / h; h = max; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          cb(canvas.toDataURL('image/jpeg', 0.6));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function salvarNovaOS(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSalvarOS');
+      btn.disabled = true; btn.innerText = "Enviando...";
+      const file = document.getElementById('osFoto').files[0];
+
+      comprimirFoto(file, fotoBase64 => {
+        dbDemandas.push({
+          bloco: document.getElementById('osBloco').value,
+          sala: document.getElementById('osSala').value,
+          categoria: document.getElementById('osCategoria').value,
+          urgencia: document.getElementById('osUrgencia').value,
+          solicitante: document.getElementById('osSolicitante').value,
+          resumo: document.getElementById('osResumo').value,
+          status: 'Pendente',
+          data: new Date().toLocaleDateString('pt-BR'),
+          foto: fotoBase64,
+          obsTecnico: '',
+          materiais: []
+        }).then(() => {
+          btn.disabled = false; btn.innerText = "Registrar Ordem de Serviço";
+          e.target.reset();
+          switchTab('demandas');
+        });
+      });
     }
 
     function renderDemandas() {
-      var container = document.getElementById('listaDemandas');
+      const container = document.getElementById('listaDemandas');
       if (!container) return;
-      container.innerHTML = '';
-
-      if (demandas.length === 0) {
-        container.innerHTML = '<p style="text-align:center; padding:20px; color:#94a3b8;">Nenhuma ordem aberta.</p>';
+      if (demandasList.length === 0) {
+        container.innerHTML = '<div class="card" style="text-align:center; color:#94a3b8; padding:30px;">Nenhuma Ordem de Serviço registrada neste ambiente de teste.</div>';
         return;
       }
 
-      for (var i = 0; i < demandas.length; i++) {
-        var d = demandas[i];
-        var badgeType = d.status === 'Em Andamento' ? 'Andamento' : (d.status === 'Impedido/Pausado' ? 'Impedido' : (d.status === 'Concluído' ? 'Concluido' : 'Pendente'));
-        
-        var card = document.createElement('div');
+      container.innerHTML = '';
+      demandasList.forEach(d => {
+        const badgeType = d.status === 'Em Andamento' ? 'Andamento' : (d.status === 'Impedido/Pausado' ? 'Impedido' : (d.status === 'Concluído' ? 'Concluido' : 'Pendente'));
+        const urgClass = d.urgencia === 'Urgente' ? 'urgencia-urgente' : 'urgencia-normal';
+
+        let matsTexto = '';
+        if (Array.isArray(d.materiais) && d.materiais.length > 0) {
+          matsTexto = d.materiais.map(m => {
+            const tag = m.modo === 'Parcial' ? ' [Uso parcial - tubo aberto]' : ` (${m.qtd}x)`;
+            return `${m.nome}${tag}`;
+          }).join(', ');
+        }
+
+        const card = document.createElement('div');
         card.className = 'card';
-        card.innerHTML = 
-          '<div style="display:flex; justify-content:space-between; margin-bottom:8px;">' +
-            '<strong style="color:#065f46; font-size:13px;">' + d.bloco + ' - ' + d.sala + '</strong>' +
-            '<span class="badge badge-' + badgeType + '">' + d.status + '</span>' +
-          '</div>' +
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div>
+              <strong style="color:var(--primary); font-size:14px;">${d.bloco} - ${d.sala}</strong>
+              <span class="${urgClass}">${d.urgencia}</span>
+            </div>
+            <span class="badge badge-${badgeType}">${d.status}</span>
+          </div>
+          <p style="font-size:13px; font-weight:700; color:#334155; margin-bottom:4px;">${d.categoria}</p>
+          <p style="font-size:13px; color:#475569; background:#f8fafc; padding:10px; border-radius:8px; margin-bottom:8px;">${d.resumo}</p>
+          ${d.foto ? `<img src="${d.foto}" class="img-preview" />` : ''}
+          ${(d.obsTecnico || matsTexto || d.fotoTecnico) ? `
+            <div class="tech-box">
+              <p style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:4px;">🛠️ Parecer da Manutenção:</p>
+              ${d.obsTecnico ? `<p style="font-size:12px; color:#334155; margin-bottom:4px;">${d.obsTecnico}</p>` : ''}
+              ${matsTexto ? `<p style="font-size:12px; color:var(--primary-light);"><strong>Materiais:</strong> ${matsTexto}</p>` : ''}
+              ${d.fotoTecnico ? `<img src="${d.fotoTecnico}" class="img-preview" />` : ''}
+            </div>
+          ` : ''}
+          ${d.motivoPausa ? `<p style="font-size:12px; color:var(--danger); margin-top:8px;"><strong>Pausado:</strong> ${d.motivoPausa}</p>` : ''}
+          <div style="font-size:11px; color:#94a3b8; display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:8px; border-top:1px solid #f1f5f9;">
+            <span>Solicitante: ${d.solicitante} • ${d.data}</span>
+            <div style="display:flex; gap:4px;">
+              ${d.status === 'Pendente' ? `<button onclick="mudarStatus('${d.key}', 'Em Andamento')" class="btn btn-sm btn-blue">Iniciar</button>` : ''}
+              ${(d.status === 'Em Andamento' || d.status === 'Impedido/Pausado') ? `
+                <button onclick="pausarOS('${d.key}')" class="btn btn-sm btn-amber">Pausar</button>
+                <button onclick="abrirModalTecnico('${d.key}')" class="btn btn-sm">Concluir / Baixar Material</button>
+              ` : ''}
+              ${usuarioAtual === 'gestor' ? `<button onclick="excluirOS('${d.key}')" class="btn btn-sm btn-red">X</button>` : ''}
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function mudarStatus(key, st) { dbDemandas.child(key).update({ status: st }); }
+    function pausarOS(key) {
+      const m = prompt("Motivo da pausa:");
+      if (m) dbDemandas.child(key).update({ motivoPausa: m, status: 'Impedido/Pausado' });
+    }
+    function excluirOS(key) {
+      if (confirm("Excluir esta O.S.?")) dbDemandas.child(key).remove();
+    }
+
+    // MODAL TÉCNICO COM BAIXA DE ESTOQUE
+    function abrirModalTecnico(key) {
+      document.getElementById('modalKey').value = key;
+      document.getElementById('modalObs').value = '';
+      document.getElementById('modalFoto').value = '';
+      document.getElementById('containerMateriaisOS').innerHTML = '';
+      adicionarLinhaMaterialOS();
+      document.getElementById('modalTecnico').className = 'modal-overlay';
+    }
+
+    function adicionarLinhaMaterialOS() {
+      const container = document.getElementById('containerMateriaisOS');
+      let optionsHtml = '<option value="">Selecione do Almoxarifado...</option>';
+      materiaisList.forEach(m => {
+        optionsHtml += `<option value="${m.key}">${m.nome} (Disp: ${m.saldo} ${m.unidade})</option>`;
+      });
+      optionsHtml += '<option value="__OUTRO__">✏️ Outro material (digitar manual)</option>';
+
+      const div = document.createElement('div');
+      div.className = 'mat-row';
+      div.innerHTML = `
+        <div class="mat-row-top">
+          <select class="sel-mat" onchange="toggleOutroMat(this)" style="flex:1;">${optionsHtml}</select>
+          <input type="text" class="inp-mat-outro hidden" placeholder="Nome do material..." style="flex:1;">
+          <button type="button" onclick="this.closest('.mat-row').remove()" class="btn btn-sm btn-red">✕</button>
+        </div>
+        <div class="mat-row-bottom">
+          <select class="sel-modo" onchange="toggleQtdParcial(this)" style="flex:1; font-size:12px;">
+            <option value="Saída">📦 Retirada de Item Novo (Desconta Estoque)</option>
+            <option value="Parcial">🔄 Uso Parcial / Item já Aberto (Não Desconta)</option>
+          </select>
+          <input type="number" class="inp-qtd" min="1" value="1" style="width:75px; text-align:center;" title="Quantidade">
+        </div>
+      `;
+      container.appendChild(div);
+    }
+
+    function toggleOutroMat(sel) {
+      const inp = sel.parentElement.querySelector('.inp-mat-outro');
+      if (sel.value === '__OUTRO__') inp.classList.remove('hidden');
+      else inp.classList.add('hidden');
+    }
+
+    function toggleQtdParcial(sel) {
+      const inpQtd = sel.parentElement.querySelector('.inp-qtd');
+      if (sel.value === 'Parcial') {
+        inpQtd.value = 1;
+        inpQtd.disabled = true;
+      } else {
+        inpQtd.disabled = false;
+      }
+    }
+
+    function salvarRespostaTecnico(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSalvarModal');
+      btn.disabled = true; btn.innerText = "Salvando...";
+
+      const key = document.getElementById('modalKey').value;
+      const obs = document.getElementById('modalObs').value;
+      const demandaObj = demandasList.find(x => x.key === key);
+      const localDestino = demandaObj ? `${demandaObj.bloco} - ${demandaObj.sala}` : 'O.S.';
+
+      const rows = document.querySelectorAll('.mat-row');
+      const materiaisUsados = [];
+
+      rows.forEach(r => {
+        const selMat = r.querySelector('.sel-mat').value;
+        const inpOutro = r.querySelector('.inp-mat-outro').value.trim();
+        const modo = r.querySelector('.sel-modo').value;
+        const qtd = Number(r.querySelector('.inp-qtd').value) || 1;
+
+        if (!selMat) return;
+
+        if (selMat === '__OUTRO__') {
+          if (inpOutro) {
+            materiaisUsados.push({ nome: inpOutro, qtd: qtd, modo: modo, categoria: 'Outros' });
+          }
+        } else {
+          const matDb = materiaisMap[selMat];
+          if (matDb) {
+            materiaisUsados.push({
+              key: selMat,
+              nome: matDb.nome,
+              categoria: matDb.categoria,
+              qtd: qtd,
+              modo: modo
+            });
+
+            // Se for Saída de item novo, desconta do estoque
+            if (modo === 'Saída') {
+              const novoSaldo = Math.max(0, Number(matDb.saldo || 0) - qtd);
+              dbMateriais.child(selMat).update({ saldo: novoSaldo });
+            }
+
+            // Registra no extrato de movimentações
+            dbMovs.push({
+              data: new Date().toLocaleDateString('pt-BR'),
+              materialKey: selMat,
+              materialNome: matDb.nome,
+              categoria: matDb.categoria,
+              tipo: modo === 'Parcial' ? 'Uso Parcial (Sem Baixa)' : 'Saída',
+              qtd: modo === 'Parcial' ? 1 : qtd,
+              destino: localDestino
+            });
+          }
+        }
+      });
+
+      const file = document.getElementById('modalFoto').files[0];
+      comprimirFoto(file, fotoBase64 => {
+        const updateData = {
+          obsTecnico: obs,
+          materiais: materiaisUsados,
+          status: 'Concluído'
+        };
+        if (fotoBase64) updateData.fotoTecnico = fotoBase64;
+
+        dbDemandas.child(key).update(updateData).then(() => {
+          btn.disabled = false; btn.innerText = "Salvar e Concluir O.S.";
+          fecharModal('modalTecnico');
+        });
+      });
+    }
+
+    // RELATÓRIOS E GRÁFICOS
+    function renderRelatoriosEGraficos() {
+      // 1. Tabela O.S.
+      const tbOS = document.getElementById('tabelaRelatorioOS');
+      if (tbOS) {
+        tbOS.innerHTML = demandasList.map(d => `
+          <tr>
+            <td>${d.data}</td>
+            <td>${d.bloco} - ${d.sala}</td>
+            <td>${d.categoria}</td>
+            <td>${d.urgencia}</td>
+            <td><strong>${d.status}</strong></td>
+          </tr>
+        `).join('') || '<tr><td colspan="5" style="text-align:center; color:#94a3b8;">Sem registros.</td></tr>';
+      }
+
+      // 2. Tabela Movimentações
+      const tbMov = document.getElementById('tabelaMovimentacoes');
+      if (tbMov) {
+        tbMov.innerHTML = movsList.map(m => `
+          <tr>
+            <td>${m.data}</td>
+            <td><strong>${m.materialNome}</strong></td>
+            <td>${m.tipo}</td>
+            <td>${m.qtd}</td>
+            <td>${m.destino}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="5" style="text-align:center; color:#94a3b8;">Sem movimentações ainda.</td></tr>';
+      }
+
+      // 3. Agregação para Gráficos e Ranking
+      const catCounts = {};
+      const blocoCounts = {};
+      const matStats = {};
+
+      demandasList.forEach(d => {
+        blocoCounts[d.bloco] = (blocoCounts[d.bloco] || 0) + 1;
+        if (Array.isArray(d.materiais)) {
+          d.materiais.forEach(m => {
+            const cat = m.categoria || d.categoria || 'Geral';
+            if (m.modo !== 'Parcial') {
+              catCounts[cat] = (catCounts[cat] || 0) + Number(m.qtd || 1);
+            }
+            if (!matStats[m.nome]) matStats[m.nome] = { nome: m.nome, cat: cat, baixas: 0, parciais: 0 };
+            if (m.modo === 'Parcial') matStats[m.nome].parciais += 1;
+            else matStats[m.nome].baixas += Number(m.qtd || 1);
+          });
+        }
+      });
+
+      const tbTop = document.getElementById('tabelaTopMateriais');
+      if (tbTop) {
+        const ranking = Object.values(matStats).sort((a, b) => (b.baixas + b.parciais) - (a.baixas + a.parciais));
+        tbTop.innerHTML = ranking.map(r => `
+          <tr>
+            <td><strong>${r.nome}</strong></td>
+            <td>${r.cat}</td>
+            <td style="color:var(--primary); font-weight:bold;">${r.baixas} un.</td>
+            <td style="color:var(--info);">${r.parciais}x</td>
+          </tr>
+        `).join('') || '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Conclua uma O.S. com materiais para ver o ranking.</td></tr>';
+      }
+
+      // Render Chart.js
+      const ctxCat = document.getElementById('chartCategorias');
+      const ctxBloco = document.getElementById('chartBlocos');
+      if (!ctxCat || !ctxBloco || typeof Chart === 'undefined') return;
+
+      if (chartCatInstance) chartCatInstance.destroy();
+      chartCatInstance = new Chart(ctxCat, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(catCounts).length ? Object.keys(catCounts) : ['Sem dados'],
+          datasets: [{
+            label: 'Unidades Consumidas',
+            data: Object.keys(catCounts).length ? Object.values(catCounts) : [0],
+            backgroundColor: '#059669',
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+
+      if (chartBlocoInstance) chartBlocoInstance.destroy();
+      chartBlocoInstance = new Chart(ctxBloco, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(blocoCounts).length ? Object.keys(blocoCounts) : ['Sem dados'],
+          datasets: [{
+            data: Object.keys(blocoCounts).length ? Object.values(blocoCounts) : [1],
+            backgroundColor: ['#064e3b', '#059669', '#10b981', '#34d399', '#2563eb', '#d97706', '#64748b']
+          }]
+        },
+        options: { responsive: true }
+      });
+    }
+  </script>
+</body>
+</html>
