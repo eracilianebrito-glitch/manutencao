@@ -10,8 +10,9 @@
   <link rel="apple-touch-icon" href="icone.png">
   <meta name="theme-color" content="#065f46">
   
-  <!-- Firebase SDK -->
+  <!-- Firebase SDK (App + Auth + Database) -->
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
   
   <!-- Chart.js para Gráficos -->
@@ -21,14 +22,14 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { background-color: #f1f5f9; color: #334155; padding-bottom: 40px; }
     header { background-color: #065f46; color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    .header-content { max-width: 920px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .header-content { max-width: 940px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
     .logo-box { background: white; color: #065f46; font-weight: bold; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0; }
     
-    .nav-tabs { background: white; border-bottom: 1px solid #e2e8f0; display: flex; max-width: 920px; margin: 0 auto; overflow-x: auto; }
+    .nav-tabs { background: white; border-bottom: 1px solid #e2e8f0; display: flex; max-width: 940px; margin: 0 auto; overflow-x: auto; }
     .tab-btn { flex: 1; background: none; border: none; padding: 14px 8px; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; text-align: center; white-space: nowrap; }
     .tab-btn.active { color: #059669; border-bottom-color: #059669; font-weight: bold; }
     
-    main { max-width: 920px; margin: 16px auto; padding: 0 12px; }
+    main { max-width: 940px; margin: 16px auto; padding: 0 12px; }
     .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
     
     .badge { padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block; }
@@ -76,15 +77,15 @@
     .remember-box { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 16px; font-size: 13px; color: #475569; }
     .remember-box input { width: auto; }
     
-    /* LINHA DE MATERIAL NO MODAL TÉCNICO */
     .item-material-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; background: white; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0; }
     .btn-del-mat { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; width: 34px; height: 36px; border-radius: 8px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
 
-    /* BARRA DE CRITICIDADE DO ESTOQUE (100% VERDE, 75% AMARELO, 50% LARANJA, 25% VERMELHO) */
-    .crit-wrapper { display: flex; align-items: center; gap: 8px; min-width: 125px; }
+    /* BARRA DE CRITICIDADE DO ESTOQUE & ALERTA DE LICITAÇÃO */
+    .crit-wrapper { display: flex; align-items: center; gap: 8px; min-width: 130px; }
     .crit-track { flex: 1; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; min-width: 60px; }
     .crit-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
     .crit-badge { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 10px; min-width: 44px; text-align: center; }
+    .tag-licitacao { display: inline-block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; margin-top: 3px; }
 
     .filtro-periodo-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .local-pill { display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 2px 7px; margin: 2px 4px 2px 0; font-size: 11px; color: #334155; }
@@ -122,7 +123,7 @@
           <label for="chkLembrar" style="margin:0; font-weight:normal; cursor:pointer;">Manter conectado neste aparelho</label>
         </div>
 
-        <button type="submit" class="btn">Entrar</button>
+        <button type="submit" id="btnEntrarPin" class="btn">Entrar</button>
       </form>
     </div>
   </div>
@@ -236,22 +237,22 @@
         </div>
       </section>
 
-      <!-- ABA 3: ESTOQUE (COM CRITICIDADE PERCENTUAL E CORES) -->
+      <!-- ABA 3: ESTOQUE (COM CONTROLE DE LICITAÇÃO & CRITICIDADE) -->
       <section id="sec-estoque" class="hidden">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
             <div>
-              <h2 style="font-size:16px; color:#065f46;">📦 Controle de Estoque & Criticidade</h2>
+              <h2 style="font-size:16px; color:#065f46;">📦 Controle de Estoque & Ponto de Licitação</h2>
               <p style="font-size:11px; color:#64748b; margin-top:2px;">
                 <span style="color:#059669; font-weight:bold;">● 100% Verde</span> &nbsp;|&nbsp;
                 <span style="color:#ca8a04; font-weight:bold;">● 75% Amarelo</span> &nbsp;|&nbsp;
                 <span style="color:#ea580c; font-weight:bold;">● 50% Laranja</span> &nbsp;|&nbsp;
-                <span style="color:#dc2626; font-weight:bold;">● 25% Vermelho</span>
+                <span style="color:#dc2626; font-weight:bold;">● 25% Vermelho (Licitar)</span>
               </p>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button id="btnSeedEstoque" onclick="carregarCatalogoInicial()" class="btn btn-sm btn-blue hidden">⚡ Carregar Lista Padrão</button>
-              <button onclick="abrirModalNovoItemEstoque()" class="btn btn-sm">+ Cadastrar Item</button>
+              <button type="button" id="btnSeedEstoque" onclick="carregarCatalogoInicial()" class="btn btn-sm btn-blue hidden">⚡ Carregar Lista Padrão</button>
+              <button type="button" onclick="abrirModalNovoItemEstoque()" class="btn btn-sm">+ Cadastrar Item</button>
             </div>
           </div>
 
@@ -264,8 +265,7 @@
               <thead>
                 <tr>
                   <th>Material</th>
-                  <th>Categoria</th>
-                  <th>Saldo Atual</th>
+                  <th>Saldo / Ponto Alerta</th>
                   <th>Nível / Criticidade</th>
                   <th style="text-align:right;">Ações</th>
                 </tr>
@@ -278,7 +278,6 @@
 
       <!-- ABA 4: RELATÓRIO -->
       <section id="sec-relatorio" class="hidden">
-        <!-- FILTRO MENSAL -->
         <div class="filtro-periodo-box no-print">
           <div style="display:flex; align-items:center; gap:8px;">
             <label for="filtroMesRelatorio" style="margin:0; font-size:12px; color:#065f46;">📅 Mês de Referência:</label>
@@ -395,7 +394,7 @@
       </section>
     </main>
 
-    <!-- MODAL 1: RESPOSTA DO OFICIAL DE MANUTENÇÃO (COM BAIXA NO ESTOQUE) -->
+    <!-- MODAL 1: RESPOSTA DO OFICIAL DE MANUTENÇÃO -->
     <div id="modalTecnico" class="modal-overlay hidden">
       <div class="modal-card">
         <h3 style="color:#065f46; margin-bottom:12px; font-size:16px;">🛠️ Concluir Ordem de Serviço</h3>
@@ -478,75 +477,71 @@
     <div id="modalNovoEstoque" class="modal-overlay hidden">
       <div class="modal-card">
         <h3 style="color:#065f46; margin-bottom:12px; font-size:16px;">➕ Cadastrar Item no Estoque</h3>
-        <form onsubmit="salvarNovoItemEstoque(event)">
+        <div class="form-group">
+          <label>Nome / Especificação do Material *</label>
+          <input type="text" id="estNome" placeholder="Ex: Lâmpada Tubular LED 18W 6500K">
+        </div>
+        <div class="form-grid">
           <div class="form-group">
-            <label>Nome / Especificação do Material *</label>
-            <input type="text" id="estNome" required placeholder="Ex: Lâmpada Tubular LED 18W 6500K">
+            <label>Categoria *</label>
+            <select id="estCategoria">
+              <option value="Elétrica">⚡ Elétrica</option>
+              <option value="Hidráulica">💧 Hidráulica</option>
+              <option value="Ferragens">🔑 Ferragens</option>
+              <option value="Vedação & Adesivos">🛡️ Vedação & Adesivos</option>
+              <option value="Civil & Pintura">🧱 Civil & Pintura</option>
+              <option value="Climatização">❄️ Climatização</option>
+            </select>
           </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Categoria *</label>
-              <select id="estCategoria" required>
-                <option value="Elétrica">⚡ Elétrica</option>
-                <option value="Hidráulica">💧 Hidráulica</option>
-                <option value="Ferragens">🔑 Ferragens</option>
-                <option value="Vedação & Adesivos">🛡️ Vedação & Adesivos</option>
-                <option value="Civil & Pintura">🧱 Civil & Pintura</option>
-                <option value="Climatização">❄️ Climatização</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Unidade *</label>
-              <select id="estUnidade" required>
-                <option value="un.">Unidade (un.)</option>
-                <option value="m">Metro (m)</option>
-                <option value="rolo">Rolo</option>
-                <option value="tubo">Tubo / Frasco</option>
-                <option value="cx">Caixa (cx)</option>
-              </select>
-            </div>
+          <div class="form-group">
+            <label>Unidade *</label>
+            <select id="estUnidade">
+              <option value="un.">Unidade (un.)</option>
+              <option value="m">Metro (m)</option>
+              <option value="rolo">Rolo</option>
+              <option value="tubo">Tubo / Frasco</option>
+              <option value="cx">Caixa (cx)</option>
+            </select>
           </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Quantidade Inicial em Estoque *</label>
-              <input type="number" id="estQtdAtual" min="0" step="any" required placeholder="Ex: 20">
-            </div>
-            <div class="form-group">
-              <label>Capacidade / Estoque Ideal (100%) *</label>
-              <input type="number" id="estQtdMax" min="1" step="any" required placeholder="Ex: 20">
-            </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Quantidade Inicial Recebida (100%) *</label>
+            <input type="number" id="estQtdAtual" min="0" step="any" placeholder="Ex: 100">
           </div>
-          <p style="font-size:11px; color:#64748b; margin-bottom:12px;">
-            A criticidade será calculada automaticamente com base no Estoque Ideal (100% Verde, 75% Amarelo, 50% Laranja, 25% Vermelho).
-          </p>
-          <div style="display:flex; gap:8px;">
-            <button type="submit" class="btn">Salvar no Estoque</button>
-            <button type="button" onclick="fecharModal('modalNovoEstoque')" class="btn btn-red" style="width:auto;">Cancelar</button>
+          <div class="form-group">
+            <label>Alerta de Licitação (Qtd. Mínima) *</label>
+            <input type="number" id="estQtdMinAlerta" min="0" step="any" placeholder="Ex: 25">
           </div>
-        </form>
+        </div>
+        <p style="font-size:11px; color:#64748b; margin-bottom:12px; background:#f8fafc; padding:8px; border-radius:6px; border:1px solid #e2e8f0;">
+          💡 Quando o saldo atingir o <strong>Alerta de Licitação</strong>, o item fica vermelho com o selo <strong>"INICIAR LICITAÇÃO"</strong>.
+        </p>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="btnSalvarNovoEstoque" onclick="salvarNovoItemEstoque()" class="btn">Salvar no Estoque</button>
+          <button type="button" onclick="fecharModal('modalNovoEstoque')" class="btn btn-red" style="width:auto;">Cancelar</button>
+        </div>
       </div>
     </div>
 
     <!-- MODAL 3: REPOSIÇÃO / ENTRADA DE ESTOQUE -->
     <div id="modalReporEstoque" class="modal-overlay hidden">
-      <div class="modal-card" style="max-width:400px;">
+      <div class="modal-card" style="max-width:420px;">
         <h3 style="color:#065f46; margin-bottom:8px; font-size:16px;">📥 Entrada / Reposição de Estoque</h3>
         <p id="reporItemNome" style="font-size:13px; font-weight:bold; color:#334155; margin-bottom:12px;"></p>
-        <form onsubmit="confirmarReposicaoEstoque(event)">
-          <input type="hidden" id="reporItemKey">
-          <div class="form-group">
-            <label>Quantidade a Adicionar *</label>
-            <input type="number" id="reporQtdAdd" min="0.1" step="any" required placeholder="Ex: 10">
-          </div>
-          <div class="form-group">
-            <label>Nova Capacidade Ideal (100%) — Opcional</label>
-            <input type="number" id="reporNovaMax" min="1" step="any" placeholder="Deixe vazio para manter a atual">
-          </div>
-          <div style="display:flex; gap:8px; margin-top:14px;">
-            <button type="submit" class="btn">Confirmar Entrada</button>
-            <button type="button" onclick="fecharModal('modalReporEstoque')" class="btn btn-red" style="width:auto;">Cancelar</button>
-          </div>
-        </form>
+        <input type="hidden" id="reporItemKey">
+        <div class="form-group">
+          <label>Quantidade que Entrou *</label>
+          <input type="number" id="reporQtdAdd" min="0.1" step="any" placeholder="Ex: 100">
+        </div>
+        <div class="form-group">
+          <label>Ajustar Alerta de Licitação (Qtd. Mínima) — Opcional</label>
+          <input type="number" id="reporNovaMin" min="0" step="any" placeholder="Deixe vazio para manter o alerta atual">
+        </div>
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button type="button" id="btnConfirmarRepor" onclick="confirmarReposicaoEstoque()" class="btn">Confirmar Entrada</button>
+          <button type="button" onclick="fecharModal('modalReporEstoque')" class="btn btn-red" style="width:auto;">Cancelar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -568,12 +563,10 @@
 
     firebase.initializeApp(firebaseConfig);
     
-    // NÓ OFICIAL DE PRODUÇÃO (MANTÉM AS 53 O.S. EXISTENTES)
     const db = firebase.database().ref('demandas');
     const dbTiposOcorrencia = firebase.database().ref('tipos_ocorrencia');
     const dbEstoque = firebase.database().ref('estoque_cx');
 
-    // LISTA DE OCORRÊNCIAS CALIBRADA COM O RELATÓRIO DO CAMPUS COXIM
     const OCORRENCIAS_BASE = [
       { grupo: "Elétrica & Iluminação", nome: "Lâmpada / Luminária queimada" },
       { grupo: "Elétrica & Iluminação", nome: "Iluminação externa / Poste / Guarita" },
@@ -589,24 +582,23 @@
       { grupo: "Estrutura, Portas & Telhado", nome: "Reparo em sala / mobiliário / pintura" }
     ];
 
-    // CATÁLOGO PADRÃO PARA INICIALIZAR O ESTOQUE SE ESTIVER VAZIO
     const CATALOGO_ESTOQUE_INICIAL = [
-      { nome: "Lâmpada Tubular LED 18W 6500K", categoria: "Elétrica", unidade: "un.", qtd: 30, max: 30 },
-      { nome: "Lâmpada Bulbo LED 15W 6500K", categoria: "Elétrica", unidade: "un.", qtd: 20, max: 20 },
-      { nome: "Painel Plafon LED Embutir 24W", categoria: "Elétrica", unidade: "un.", qtd: 12, max: 12 },
-      { nome: "Tomada 2P+T 10A/20A (Conjunto)", categoria: "Elétrica", unidade: "un.", qtd: 15, max: 15 },
-      { nome: "Interruptor Simples / Paralelo", categoria: "Elétrica", unidade: "un.", qtd: 15, max: 15 },
-      { nome: "Disjuntor DIN Monopolar 20A", categoria: "Elétrica", unidade: "un.", qtd: 10, max: 10 },
-      { nome: "Fita Isolante Preta 20m", categoria: "Elétrica", unidade: "rolo", qtd: 8, max: 8 },
-      { nome: "Reparo Completo Válvula / Caixa Acoplada", categoria: "Hidráulica", unidade: "un.", qtd: 10, max: 10 },
-      { nome: "Torneira de Mesa / Parede 1/2\"", categoria: "Hidráulica", unidade: "un.", qtd: 8, max: 8 },
-      { nome: "Sifão Sanfonado Universal", categoria: "Hidráulica", unidade: "un.", qtd: 10, max: 10 },
-      { nome: "Engate Flexível Malha Aço 40cm", categoria: "Hidráulica", unidade: "un.", qtd: 10, max: 10 },
-      { nome: "Fita Veda Rosca 18mm x 25m", categoria: "Hidráulica", unidade: "rolo", qtd: 10, max: 10 },
-      { nome: "Adesivo Plástico PVC 175g", categoria: "Hidráulica", unidade: "tubo", qtd: 4, max: 4 },
-      { nome: "Fechadura Interna / Externa Completa", categoria: "Ferragens", unidade: "un.", qtd: 6, max: 6 },
-      { nome: "Silicone Acético Incolor 280g", categoria: "Vedação & Adesivos", unidade: "tubo", qtd: 6, max: 6 },
-      { nome: "Manta Asfáltica Adesiva Aluminizada 10cm", categoria: "Vedação & Adesivos", unidade: "rolo", qtd: 4, max: 4 }
+      { nome: "Lâmpada Tubular LED 18W 6500K", categoria: "Elétrica", unidade: "un.", qtd: 40, max: 40, minAlerta: 10 },
+      { nome: "Lâmpada Bulbo LED 15W 6500K", categoria: "Elétrica", unidade: "un.", qtd: 20, max: 20, minAlerta: 5 },
+      { nome: "Painel Plafon LED Embutir 24W", categoria: "Elétrica", unidade: "un.", qtd: 12, max: 12, minAlerta: 3 },
+      { nome: "Tomada 2P+T 10A/20A (Conjunto)", categoria: "Elétrica", unidade: "un.", qtd: 16, max: 16, minAlerta: 4 },
+      { nome: "Interruptor Simples / Paralelo", categoria: "Elétrica", unidade: "un.", qtd: 16, max: 16, minAlerta: 4 },
+      { nome: "Disjuntor DIN Monopolar 20A", categoria: "Elétrica", unidade: "un.", qtd: 12, max: 12, minAlerta: 3 },
+      { nome: "Fita Isolante Preta 20m", categoria: "Elétrica", unidade: "rolo", qtd: 8, max: 8, minAlerta: 2 },
+      { nome: "Reparo Completo Válvula / Caixa Acoplada", categoria: "Hidráulica", unidade: "un.", qtd: 12, max: 12, minAlerta: 3 },
+      { nome: "Torneira de Mesa / Parede 1/2\"", categoria: "Hidráulica", unidade: "un.", qtd: 8, max: 8, minAlerta: 2 },
+      { nome: "Sifão Sanfonado Universal", categoria: "Hidráulica", unidade: "un.", qtd: 12, max: 12, minAlerta: 3 },
+      { nome: "Engate Flexível Malha Aço 40cm", categoria: "Hidráulica", unidade: "un.", qtd: 12, max: 12, minAlerta: 3 },
+      { nome: "Fita Veda Rosca 18mm x 25m", categoria: "Hidráulica", unidade: "rolo", qtd: 12, max: 12, minAlerta: 3 },
+      { nome: "Adesivo Plástico PVC 175g", categoria: "Hidráulica", unidade: "tubo", qtd: 4, max: 4, minAlerta: 1 },
+      { nome: "Fechadura Interna / Externa Completa", categoria: "Ferragens", unidade: "un.", qtd: 8, max: 8, minAlerta: 2 },
+      { nome: "Silicone Acético Incolor 280g", categoria: "Vedação & Adesivos", unidade: "tubo", qtd: 8, max: 8, minAlerta: 2 },
+      { nome: "Manta Asfáltica Adesiva Aluminizada 10cm", categoria: "Vedação & Adesivos", unidade: "rolo", qtd: 4, max: 4, minAlerta: 1 }
     ];
 
     let tiposCustomizados = [];
@@ -614,58 +606,88 @@
     let demandasList = [];
     let chartOcorInstance = null;
     let chartBlocoInstance = null;
+    let listenersIniciados = false;
 
     let usuarioAtual = localStorage.getItem('ifms_user_role') || null;
+
+    // LIMPA CACHE ANTIGO DO SERVICE WORKER PARA EVITAR TELA DESATUALIZADA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(regs) {
+        for (let reg of regs) { reg.update(); }
+      });
+    }
+
+    function garantirSessaoFirebase(callback) {
+      if (firebase.auth().currentUser) {
+        iniciarListenersFirebase();
+        if (callback) callback();
+      } else {
+        firebase.auth().signInAnonymously()
+          .then(function() {
+            iniciarListenersFirebase();
+            if (callback) callback();
+          })
+          .catch(function(err) {
+            alert("Ative o login 'Anônimo' no Firebase Console (Authentication -> Sign-in method -> Anônimo).\nDetalhe: " + err.message);
+          });
+      }
+    }
+
+    function iniciarListenersFirebase() {
+      if (listenersIniciados) return;
+      listenersIniciados = true;
+
+      dbTiposOcorrencia.on('value', function(snap) {
+        tiposCustomizados = [];
+        var val = snap.val();
+        if (val) {
+          Object.keys(val).forEach(function(k) {
+            if (val[k] && val[k].nome) tiposCustomizados.push(val[k].nome);
+          });
+        }
+        popularSelectOcorrencias();
+      });
+
+      dbEstoque.on('value', function(snap) {
+        estoqueList = [];
+        var val = snap.val();
+        if (val) {
+          Object.keys(val).forEach(function(k) {
+            estoqueList.push({ ...val[k], key: k });
+          });
+          estoqueList.sort(function(a, b) { return (a.nome || '').localeCompare(b.nome || ''); });
+        }
+        var btnSeed = document.getElementById('btnSeedEstoque');
+        if (btnSeed) {
+          if (estoqueList.length === 0) btnSeed.classList.remove('hidden');
+          else btnSeed.classList.add('hidden');
+        }
+        renderEstoque();
+      });
+
+      db.on('value', function(snapshot) {
+        demandasList = [];
+        var data = snapshot.val();
+        if (data) {
+          Object.keys(data).forEach(function(key) {
+            var item = data[key];
+            item.key = key;
+            demandasList.unshift(item);
+          });
+        }
+        renderDemandas();
+        renderRelatorio();
+      });
+    }
 
     window.onload = function() {
       popularSelectOcorrencias();
       if (usuarioAtual) {
-        carregarInterfacePorPerfil(usuarioAtual);
+        garantirSessaoFirebase(function() {
+          carregarInterfacePorPerfil(usuarioAtual);
+        });
       }
     };
-
-    // LISTENERS DO FIREBASE
-    dbTiposOcorrencia.on('value', function(snap) {
-      tiposCustomizados = [];
-      var val = snap.val();
-      if (val) {
-        Object.keys(val).forEach(function(k) {
-          if (val[k] && val[k].nome) tiposCustomizados.push(val[k].nome);
-        });
-      }
-      popularSelectOcorrencias();
-    });
-
-    dbEstoque.on('value', function(snap) {
-      estoqueList = [];
-      var val = snap.val();
-      if (val) {
-        Object.keys(val).forEach(function(k) {
-          estoqueList.push({ ...val[k], key: k });
-        });
-        estoqueList.sort(function(a, b) { return (a.nome || '').localeCompare(b.nome || ''); });
-      }
-      var btnSeed = document.getElementById('btnSeedEstoque');
-      if (btnSeed) {
-        if (estoqueList.length === 0) btnSeed.classList.remove('hidden');
-        else btnSeed.classList.add('hidden');
-      }
-      renderEstoque();
-    });
-
-    db.on('value', function(snapshot) {
-      demandasList = [];
-      var data = snapshot.val();
-      if (data) {
-        Object.keys(data).forEach(function(key) {
-          var item = data[key];
-          item.key = key;
-          demandasList.unshift(item);
-        });
-      }
-      renderDemandas();
-      renderRelatorio();
-    });
 
     function popularSelectOcorrencias() {
       var sel = document.getElementById('osProblemaPadrao');
@@ -714,14 +736,23 @@
         return;
       }
 
-      usuarioAtual = role;
-      if (manterConectado) localStorage.setItem('ifms_user_role', role);
-      carregarInterfacePorPerfil(role);
+      var btn = document.getElementById('btnEntrarPin');
+      btn.disabled = true;
+      btn.innerText = "Conectando...";
+
+      garantirSessaoFirebase(function() {
+        btn.disabled = false;
+        btn.innerText = "Entrar";
+        usuarioAtual = role;
+        if (manterConectado) localStorage.setItem('ifms_user_role', role);
+        carregarInterfacePorPerfil(role);
+      });
     }
 
     function fazerLogout() {
       localStorage.removeItem('ifms_user_role');
       usuarioAtual = null;
+      firebase.auth().signOut();
       document.getElementById('app-main').className = 'hidden';
       document.getElementById('sec-login').className = 'login-container';
       document.getElementById('inputPin').value = '';
@@ -756,10 +787,6 @@
     }
 
     let deferredPrompt;
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(function(e) { console.log(e); });
-    }
-
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
@@ -855,55 +882,88 @@
       }
     }
 
-    // ==================== GESTÃO DE ESTOQUE & CRITICIDADE ====================
-    function calcularCriticidade(qtdAtual, qtdMax) {
-      var maxRef = (qtdMax && Number(qtdMax) > 0) ? Number(qtdMax) : (Number(qtdAtual) > 0 ? Number(qtdAtual) : 1);
-      var pct = Math.round((Number(qtdAtual || 0) / maxRef) * 100);
+    // ==================== GESTÃO DE ESTOQUE & ALERTA DE LICITAÇÃO ====================
+    function calcularCriticidade(item) {
+      var atual = Number(item.qtd || 0);
+      var loteTotal = (item.max && Number(item.max) > 0) ? Number(item.max) : (atual > 0 ? atual : 1);
+      var minAlerta = (item.minAlerta !== undefined && item.minAlerta !== null) ? Number(item.minAlerta) : Math.ceil(loteTotal * 0.25);
+
+      var pct = Math.round((atual / loteTotal) * 100);
       if (pct > 100) pct = 100;
       if (pct < 0) pct = 0;
 
-      // 100% Verde, 75% Amarelo, 50% Laranja, 25% Vermelho
-      if (pct > 75) {
-        return { pct: pct, cor: '#059669', bg: '#d1fae5', texto: '#065f46' }; // Verde
-      } else if (pct > 50) {
-        return { pct: pct, cor: '#eab308', bg: '#fef9c3', texto: '#854d0e' }; // Amarelo
-      } else if (pct > 25) {
-        return { pct: pct, cor: '#f97316', bg: '#ffedd5', texto: '#9a3412' }; // Laranja
+      var precisaLicitar = atual <= minAlerta;
+
+      if (precisaLicitar || pct <= 25) {
+        return { pct: pct, cor: '#dc2626', bg: '#fee2e2', texto: '#991b1b', precisaLicitar: true };
+      } else if (pct <= 50) {
+        return { pct: pct, cor: '#f97316', bg: '#ffedd5', texto: '#9a3412', precisaLicitar: false };
+      } else if (pct <= 75) {
+        return { pct: pct, cor: '#eab308', bg: '#fef9c3', texto: '#854d0e', precisaLicitar: false };
       } else {
-        return { pct: pct, cor: '#dc2626', bg: '#fee2e2', texto: '#991b1b' }; // Vermelho
+        return { pct: pct, cor: '#059669', bg: '#d1fae5', texto: '#065f46', precisaLicitar: false };
       }
     }
 
     function carregarCatalogoInicial() {
       if (!confirm("Deseja carregar a lista padrão de 16 materiais no Estoque?")) return;
-      CATALOGO_ESTOQUE_INICIAL.forEach(function(item) {
-        dbEstoque.push(item);
+      garantirSessaoFirebase(function() {
+        CATALOGO_ESTOQUE_INICIAL.forEach(function(item) {
+          dbEstoque.push(item).catch(function(err) {
+            alert("Erro ao salvar catálogo: " + err.message);
+          });
+        });
       });
     }
 
     function abrirModalNovoItemEstoque() {
       document.getElementById('estNome').value = '';
       document.getElementById('estQtdAtual').value = '';
-      document.getElementById('estQtdMax').value = '';
+      document.getElementById('estQtdMinAlerta').value = '';
       document.getElementById('modalNovoEstoque').className = 'modal-overlay';
     }
 
-    function salvarNovoItemEstoque(e) {
-      e.preventDefault();
+    function salvarNovoItemEstoque() {
       var nome = document.getElementById('estNome').value.trim();
       var categoria = document.getElementById('estCategoria').value;
       var unidade = document.getElementById('estUnidade').value;
-      var qtd = parseFloat(document.getElementById('estQtdAtual').value) || 0;
-      var max = parseFloat(document.getElementById('estQtdMax').value) || (qtd > 0 ? qtd : 1);
+      var qtdRaw = document.getElementById('estQtdAtual').value;
+      var minRaw = document.getElementById('estQtdMinAlerta').value;
 
-      dbEstoque.push({
-        nome: nome,
-        categoria: categoria,
-        unidade: unidade,
-        qtd: qtd,
-        max: max
-      }).then(function() {
-        fecharModal('modalNovoEstoque');
+      if (!nome) {
+        alert("Digite o nome do material.");
+        document.getElementById('estNome').focus();
+        return;
+      }
+      if (qtdRaw === '' || minRaw === '') {
+        alert("Preencha a Quantidade Inicial e o Alerta de Licitação.");
+        return;
+      }
+
+      var qtd = parseFloat(qtdRaw) || 0;
+      var minAlerta = parseFloat(minRaw) || 0;
+
+      var btn = document.getElementById('btnSalvarNovoEstoque');
+      btn.disabled = true;
+      btn.innerText = "Salvando...";
+
+      garantirSessaoFirebase(function() {
+        dbEstoque.push({
+          nome: nome,
+          categoria: categoria,
+          unidade: unidade,
+          qtd: qtd,
+          max: qtd > 0 ? qtd : 1,
+          minAlerta: minAlerta
+        }).then(function() {
+          btn.disabled = false;
+          btn.innerText = "Salvar no Estoque";
+          fecharModal('modalNovoEstoque');
+        }).catch(function(err) {
+          btn.disabled = false;
+          btn.innerText = "Salvar no Estoque";
+          alert("Erro ao salvar no Firebase: " + err.message);
+        });
       });
     }
 
@@ -913,27 +973,46 @@
       document.getElementById('reporItemKey').value = key;
       document.getElementById('reporItemNome').innerText = item.nome + ' (Saldo atual: ' + item.qtd + ' ' + (item.unidade || 'un.') + ')';
       document.getElementById('reporQtdAdd').value = '';
-      document.getElementById('reporNovaMax').value = '';
+      document.getElementById('reporNovaMin').value = '';
       document.getElementById('modalReporEstoque').className = 'modal-overlay';
     }
 
-    function confirmarReposicaoEstoque(e) {
-      e.preventDefault();
+    function confirmarReposicaoEstoque() {
       var key = document.getElementById('reporItemKey').value;
       var item = estoqueList.find(function(x) { return x.key === key; });
       if (!item) return;
 
-      var add = parseFloat(document.getElementById('reporQtdAdd').value) || 0;
-      var novaQtd = Number(item.qtd || 0) + add;
-      var novaMaxInput = parseFloat(document.getElementById('reporNovaMax').value);
-      var maxAtual = Number(item.max || novaQtd || 1);
-      var novaMax = (!isNaN(novaMaxInput) && novaMaxInput > 0) ? novaMaxInput : Math.max(maxAtual, novaQtd);
+      var add = parseFloat(document.getElementById('reporQtdAdd').value);
+      if (isNaN(add) || add <= 0) {
+        alert("Informe uma quantidade válida para adicionar.");
+        return;
+      }
 
-      dbEstoque.child(key).update({
-        qtd: novaQtd,
-        max: novaMax
-      }).then(function() {
-        fecharModal('modalReporEstoque');
+      var btn = document.getElementById('btnConfirmarRepor');
+      btn.disabled = true;
+      btn.innerText = "Salvando...";
+
+      var novaQtd = Number(item.qtd || 0) + add;
+      var novoMax = Math.max(Number(item.max || 0), novaQtd);
+
+      var novaMinInput = parseFloat(document.getElementById('reporNovaMin').value);
+      var minAtual = (item.minAlerta !== undefined && item.minAlerta !== null) ? Number(item.minAlerta) : Math.ceil(novoMax * 0.25);
+      var novaMin = (!isNaN(novaMinInput) && novaMinInput >= 0) ? novaMinInput : minAtual;
+
+      garantirSessaoFirebase(function() {
+        dbEstoque.child(key).update({
+          qtd: novaQtd,
+          max: novoMax,
+          minAlerta: novaMin
+        }).then(function() {
+          btn.disabled = false;
+          btn.innerText = "Confirmar Entrada";
+          fecharModal('modalReporEstoque');
+        }).catch(function(err) {
+          btn.disabled = false;
+          btn.innerText = "Confirmar Entrada";
+          alert("Erro ao atualizar estoque: " + err.message);
+        });
       });
     }
 
@@ -953,19 +1032,26 @@
       });
 
       if (filtrados.length === 0) {
-        tb.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:18px;">Nenhum material encontrado no estoque.</td></tr>';
+        tb.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:18px;">Nenhum material encontrado no estoque.</td></tr>';
         return;
       }
 
       tb.innerHTML = filtrados.map(function(item) {
-        var crit = calcularCriticidade(item.qtd, item.max);
+        var crit = calcularCriticidade(item);
         var un = item.unidade || 'un.';
-        var maxExib = item.max ? (' / ' + item.max + ' ' + un) : '';
+        var minExib = (item.minAlerta !== undefined && item.minAlerta !== null) ? item.minAlerta : '-';
+        var tagLic = crit.precisaLicitar ? '<br><span class="tag-licitacao">🚨 INICIAR LICITAÇÃO</span>' : '';
 
         return '<tr>' +
-          '<td><strong>' + item.nome + '</strong></td>' +
-          '<td style="color:#64748b; font-size:11px;">' + (item.categoria || '-') + '</td>' +
-          '<td style="white-space:nowrap;"><strong>' + item.qtd + ' ' + un + '</strong><span style="color:#94a3b8; font-size:11px;">' + maxExib + '</span></td>' +
+          '<td>' +
+            '<strong>' + item.nome + '</strong>' +
+            '<div style="color:#64748b; font-size:11px;">' + (item.categoria || '') + '</div>' +
+            tagLic +
+          '</td>' +
+          '<td style="white-space:nowrap;">' +
+            '<strong style="font-size:13px;">' + item.qtd + ' ' + un + '</strong>' +
+            '<div style="color:#64748b; font-size:11px;">Alerta em: ≤ ' + minExib + ' ' + un + '</div>' +
+          '</td>' +
           '<td>' +
             '<div class="crit-wrapper">' +
               '<div class="crit-track"><div class="crit-fill" style="width:' + crit.pct + '%; background:' + crit.cor + ';"></div></div>' +
@@ -973,7 +1059,7 @@
             '</div>' +
           '</td>' +
           '<td style="text-align:right; white-space:nowrap;">' +
-            '<button onclick="abrirModalReporEstoque(\'' + item.key + '\')" class="btn btn-sm btn-blue" title="Adicionar Entrada">+ Repor</button>' +
+            '<button onclick="abrirModalReporEstoque(\'' + item.key + '\')" class="btn btn-sm btn-blue" title="Registrar nova entrada">+ Repor</button>' +
             (usuarioAtual === 'gestor' ? '<button onclick="excluirItemEstoque(\'' + item.key + '\')" class="btn btn-sm btn-red" title="Excluir">X</button>' : '') +
           '</td>' +
         '</tr>';
@@ -1128,14 +1214,16 @@
           fotoTecnico: ''
         };
 
-        db.push(novo).then(function() {
-          btn.innerText = "Enviar Ordem de Serviço";
-          btn.disabled = false;
-          limparEVoltar();
-        }).catch(function(err) {
-          alert("Erro ao salvar no Firebase: " + err.message);
-          btn.innerText = "Enviar Ordem de Serviço";
-          btn.disabled = false;
+        garantirSessaoFirebase(function() {
+          db.push(novo).then(function() {
+            btn.innerText = "Enviar Ordem de Serviço";
+            btn.disabled = false;
+            limparEVoltar();
+          }).catch(function(err) {
+            alert("Erro ao salvar no Firebase: " + err.message);
+            btn.innerText = "Enviar Ordem de Serviço";
+            btn.disabled = false;
+          });
         });
       });
     }
@@ -1282,7 +1370,6 @@
         if (fotoBase64) { dadosAtualizados.fotoTecnico = fotoBase64; }
 
         db.child(key).update(dadosAtualizados).then(function() {
-          // DESCONTA AUTOMATICAMENTE DO ESTOQUE OS ITENS COM BAIXA TOTAL
           Object.keys(baixasEstoque).forEach(function(eKey) {
             var itemEst = estoqueList.find(function(x) { return x.key === eKey; });
             if (itemEst) {
@@ -1294,6 +1381,10 @@
           btn.innerText = "Concluir e Salvar";
           btn.disabled = false;
           fecharModal('modalTecnico');
+        }).catch(function(err) {
+          btn.innerText = "Concluir e Salvar";
+          btn.disabled = false;
+          alert("Erro ao concluir O.S.: " + err.message);
         });
       });
     }
@@ -1412,7 +1503,6 @@
       conclElem.innerText = concCount;
       naoConcCount.innerText = naoConcCount;
 
-      // 1. TABELA DE O.S.
       tb.innerHTML = '';
       if (listaFiltrada.length === 0) {
         tb.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:16px;">Nenhuma Ordem de Serviço registrada neste mês.</td></tr>';
@@ -1433,7 +1523,6 @@
         }
       }
 
-      // 2. GRÁFICOS E RANKING DE OCORRÊNCIAS POR AMBIENTE
       var mapaOcorrencias = {};
       var mapaBlocos = {};
 
@@ -1517,7 +1606,6 @@
         });
       }
 
-      // 3. TABELA DE MATERIAIS USADOS
       var contagemMateriais = {};
       for (var k = 0; k < listaFiltrada.length; k++) {
         var item = listaFiltrada[k];
