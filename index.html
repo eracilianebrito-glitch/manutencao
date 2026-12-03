@@ -47,7 +47,7 @@
     
     .btn { background: #059669; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; width: 100%; }
     .btn-install { background: #ffffff; color: #065f46; border: 1px solid #ffffff; padding: 6px 12px; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; display: none; }
-    .btn-sm { width: auto; padding: 6px 11px; font-size: 12px; margin-left: 4px; }
+    .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; margin-left: 4px; }
     .btn-blue { background: #2563eb; color: white; }
     .btn-amber { background: #d97706; color: white; }
     .btn-red { background: #dc2626; color: white; }
@@ -80,7 +80,6 @@
     .item-material-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; background: white; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0; }
     .btn-del-mat { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; width: 34px; height: 36px; border-radius: 8px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
 
-    /* BARRA DE CRITICIDADE DO ESTOQUE & ALERTA DE LICITAÇÃO */
     .crit-wrapper { display: flex; align-items: center; gap: 8px; min-width: 130px; }
     .crit-track { flex: 1; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; min-width: 60px; }
     .crit-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
@@ -605,24 +604,24 @@
     let demandasList = [];
     let chartOcorInstance = null;
     let chartBlocoInstance = null;
-    let listenersIniciados = false;
 
     let usuarioAtual = localStorage.getItem('ifms_user_role') || null;
 
+    // Remove Service Workers antigos para evitar tela desatualizada no celular
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(regs) {
-        for (let reg of regs) { reg.update(); }
+        for (let reg of regs) { reg.unregister(); }
       });
     }
 
     function garantirSessaoFirebase(callback, onError) {
       if (firebase.auth().currentUser) {
-        iniciarListenersFirebase();
+        conectarDadosRealtime();
         if (callback) callback();
       } else {
         firebase.auth().signInAnonymously()
           .then(function() {
-            iniciarListenersFirebase();
+            conectarDadosRealtime();
             if (callback) callback();
           })
           .catch(function(err) {
@@ -632,10 +631,8 @@
       }
     }
 
-    function iniciarListenersFirebase() {
-      if (listenersIniciados) return;
-      listenersIniciados = true;
-
+    function conectarDadosRealtime() {
+      dbTiposOcorrencia.off();
       dbTiposOcorrencia.on('value', function(snap) {
         tiposCustomizados = [];
         var val = snap.val();
@@ -647,6 +644,7 @@
         popularSelectOcorrencias();
       });
 
+      dbEstoque.off();
       dbEstoque.on('value', function(snap) {
         estoqueList = [];
         var val = snap.val();
@@ -664,6 +662,7 @@
         renderEstoque();
       });
 
+      db.off();
       db.on('value', function(snapshot) {
         demandasList = [];
         var data = snapshot.val();
@@ -676,6 +675,8 @@
         }
         renderDemandas();
         renderRelatorio();
+      }, function(err) {
+        alert("Erro ao ler demandas do banco: " + err.message);
       });
     }
 
@@ -723,7 +724,7 @@
 
     function autenticarPin(e) {
       e.preventDefault();
-      const pin = document.getElementById('inputPin').value;
+      const pin = document.getElementById('inputPin').value.trim();
       const manterConectado = document.getElementById('chkLembrar').checked;
       
       var role = null;
@@ -754,6 +755,9 @@
     function fazerLogout() {
       localStorage.removeItem('ifms_user_role');
       usuarioAtual = null;
+      db.off();
+      dbEstoque.off();
+      dbTiposOcorrencia.off();
       firebase.auth().signOut();
       document.getElementById('app-main').className = 'hidden';
       document.getElementById('sec-login').className = 'login-container';
@@ -1140,10 +1144,10 @@
       for (var i = 0; i < demandasList.length; i++) {
         var d = demandasList[i];
         var stNorm = (d.status || 'Pendente').trim().toLowerCase();
-        var isPendente = (stNorm === 'pendente' || stNorm === '');
+        var isConcluido = (stNorm === 'concluído' || stNorm === 'concluido');
         var isEmAndamento = (stNorm === 'em andamento' || stNorm === 'andamento');
         var isImpedido = (stNorm === 'impedido/pausado' || stNorm === 'impedido' || stNorm === 'pausado');
-        var isConcluido = (stNorm === 'concluído' || stNorm === 'concluido');
+        var isPendente = (!isConcluido && !isEmAndamento && !isImpedido);
 
         var badgeType = isEmAndamento ? 'Andamento' : (isImpedido ? 'Impedido' : (isConcluido ? 'Concluido' : 'Pendente'));
         var statusExib = d.status || 'Pendente';
@@ -1153,10 +1157,10 @@
         var tituloOcorrencia = d.problemaTipo ? (' — ' + d.problemaTipo) : '';
 
         var botoesAcao = '';
-        if (isPendente) {
-          botoesAcao += '<button type="button" onclick="mudarStatus(\'' + d.key + '\', \'Em Andamento\')" class="btn btn-sm btn-blue">Iniciar</button>';
+        if (isPendente || isImpedido) {
+          botoesAcao += '<button type="button" onclick="mudarStatus(\'' + d.key + '\', \'Em Andamento\')" class="btn btn-sm btn-blue">▶ Iniciar</button>';
         }
-        if (isEmAndamento || isImpedido) {
+        if (isEmAndamento) {
           botoesAcao += '<button type="button" onclick="pausar(\'' + d.key + '\')" class="btn btn-sm btn-amber">Pausar</button>';
           botoesAcao += '<button type="button" onclick="abrirModalTecnico(\'' + d.key + '\')" class="btn btn-sm">Concluir</button>';
         }
